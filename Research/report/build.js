@@ -211,6 +211,7 @@ function cover() {
     picture('student-photo.png', 1.0, '[Student photograph]', 140),
     field('Student Name', META.student), field('Student ID', META.studentId), field('IC No / Passport No', META.passport),
     field('Project ID', META.projectId), field('Supervisor (INTI)', META.supervisor),
+    field('Examiner', META.examiner),
     field('Home Institution', META.home), field('Home Department', META.homeDepartment),
     field('Home Supervisor', META.homeSupervisor), field('Head of Department', META.homeHod),
     field('Programme', META.mobility),

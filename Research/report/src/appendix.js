@@ -1,9 +1,10 @@
 // Supervisory meetings: dates from the student; the progress, issues and actions follow the project's work at each date
 // (commit history of the repository). Times and signatures are filled in by hand.
 const bullet = items => items.map(t => '• ' + t).join('\n');
+const TIMES = { '03/09/2026': '11:30 am – 12:00 pm', '10/09/2026': '11:30 am – 12:00 pm', '24/09/2026': '11:30 am – 12:00 pm', '09/10/2026': '4:30 pm – 5:00 pm', '16/10/2026': '4:30 pm – 5:00 pm', '30/10/2026': '4:30 pm – 5:00 pm', '05/11/2026': '11:30 am – 12:00 pm' };
 const meeting = (n, date, review, issues, actions) => ({ table: { caption: `Supervisory meeting report ${n} (${date})`, widths: [2.6, 6.4],
   head: ['Item', 'Details'],
-  rows: [['Meeting no.', String(n).padStart(2, '0')], ['Date', date], ['Start time / end time', ''],
+  rows: [['Meeting no.', String(n).padStart(2, '0')], ['Date', date], ['Start time / end time', TIMES[date]],
     ['Attendees', 'Mohammad Yasin Siddique; Dr. Zeyad Ahmed (supervisor)'],
     ['Review of actions from the last meeting', bullet(review)], ['Identification of any issues', bullet(issues)],
     ['Actions set for the next meeting', bullet(actions)],
