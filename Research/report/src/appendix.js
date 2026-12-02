@@ -160,7 +160,4 @@ def holm(p_values: dict[str, float]) -> dict[str, float]:
   { p: 'The project ran over one 16-week semester. Dark bars are dated by the commit history of the project repository; light bars are planned work before the repository was created or still to come.' },
   { fig: { file: 'fig-gantt.png', caption: 'Project schedule', width: 6.4 } },
 
-  // ---------------------------------------------------------------------------------------------------------
-  { h1: 'Appendix F: Turnitin Similarity Report', chapter: 'F' },
-  { p: '[The Turnitin similarity report is to be attached here after submission of the report to Turnitin.]' },
 ];
