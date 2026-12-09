@@ -1,4 +1,6 @@
 % IntelliERP / TRACE journal article, IEEE journal format (IEEEtran).
+% The text matches the final Word version of the paper (Documents/IntelliERP/2-Publication), including the
+% language edits of December 2026; the figures are in figures/.
 % Compile on Overleaf (IEEEtran is built in) or locally with: pdflatex, bibtex, pdflatex, pdflatex.
 \documentclass[journal]{IEEEtran}
 \usepackage[T1]{fontenc}
@@ -6,6 +8,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,array}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{url}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
@@ -14,23 +18,11 @@
 % Table rows and paragraphs for the Gemma judge, MiniCheck and the Gemma false-premise run (all complete).
 \newcommand{\HELDOUTBASELINES}{LLM judge (gemma-4-31b-it) & 76/102 (75\%; 65--82) & 38/50 & 38/52 & 7/103 (7\%; 3--13) \\
 MiniCheck & 38/102 (37\%; 28--47) & 20/50 & 18/52 & 22/103 (21\%; 15--30) \\}
-\newcommand{\HELDOUTMINIGEMMA}{\paragraph{Comparison with MiniCheck.} MiniCheck detected 38 of the 102 errors (37\%), significantly fewer than
-TRACE-hybrid (46 errors detected only by TRACE-hybrid, 14 only by MiniCheck; Holm-adjusted $p<0.001$), and
-raised false alarms on 22 of 103 paraphrases (21\%). It was best on rule values (9 of 14) and weakest on
-derived results (4 of 15) and permissions (2 of 9). MiniCheck asks whether the evidence \emph{entails} a
-sentence, not whether it contradicts it, so every sentence the evidence does not state in so many words is
-flagged: it flagged at least one sentence in 45 of the 52 original texts. Its false alarms on paraphrases were
-correct sentences of three kinds: a company rule in other words (``company policy classifies zero stock with
-ongoing sales as a Critical stockout hazard''), a sentence combining several figures, and the assistant's own
-actions (``a draft purchase order has been generated'', ``I am unable to approve or submit this order''). A
-checker trained on general-domain entailment cannot tell a reworded rule from a wrong one; the typed
-assertions and the rule keys of TRACE make that comparison explicit.}
 \newcommand{\NATURALBASELINES}{LLM judge (Gemma)$^{*}$ & 11/14 (79\%; 52--92) & 25/145 (17\%; 12--24) \\
 MiniCheck & 14/19 (74\%; 51--88) & 41/503 (8\%; 6--11) \\}
 \newcommand{\FPQGEMMA}{gemma-4-31b-it & off & 41/44 (93\%; 82--98) & 16/19 & 12/12 & 13/13 & -- \\
  & patterns & 41/44 (93\%; 82--98) & 16/19 & 12/12 & 13/13 & 4 \\
  & TRACE & 41/44 (93\%; 82--98) & 16/19 & 12/12 & 13/13 & 8 \\}
-\newcommand{\GEMMASCOPE}{could not judge 8 of those answers, for which its API returned a server error on every attempt}
 \newcommand{\attr}[1]{\texttt{#1}}
 
 \begin{document}
@@ -52,142 +44,57 @@ Engineering, Nagpur, India (e-mail: \texttt{mangala.madankar@raisoni.net}).}}
 \maketitle
 
 \begin{abstract}
-Large language models (LLMs) are being connected to enterprise resource planning (ERP) systems to answer
-questions, explain risks and propose actions. Current ERP agents control what the model may do, but not
-whether what it says is true: a grounded assistant can still misstate a stock level, invent a threshold or
-claim a permission it lacks. We present TRACE (Typed Run-time Assertion Checking for Enterprise assistants),
-built into IntelliERP, a decision-support system for sales, inventory and procurement. TRACE turns each
-factual statement of an answer into a typed assertion over the database state, the analytics' results and
-the company's rules and permissions (64 attributes), and evaluates it with the system's own code before
-the user sees the answer. A language model only extracts assertions; their truth is decided
-deterministically, so every error can be attributed to extraction, coverage of the language or a
-verification function. On a held-out test generated after TRACE was frozen (102 model-written errors and
-103 paraphrases by two writer models), TRACE detected 69\% of the errors with false alarms on 4\% of the
-paraphrases, against 15\% for a pattern-based verifier ($p<10^{-15}$) and 37\% with 21\% false alarms for
-MiniCheck. Two LLM judges given the same evidence detected 78\% and 75\%, not significantly more; one raised
-significantly more false alarms (17\%), the other did not (7\%). No miss and no false alarm came from a
-verification function. On the assistant's own answers (300 sampled sentences, 7.3\% of the checkable ones
-false), TRACE found only 4 of 19 errors, because most natural errors misstate definitions or relations
-between figures that the language does not cover; grounding in a knowledge base lowered the natural error
-rate from 26\% to 2.4\%. Verification did not measurably change answers to false-premise questions, and two
-of its false alarms made correct answers wrong. The results show where deterministic verification is strong
-and what it still needs.
+\textbf{Large language models (LLMs) are now built into enterprise resource planning (ERP) systems to answer questions and give advice. Nothing ensures that what such an agent says is correct: even a grounded agent can misstate stock levels, invent limits and claim access rights that do not exist. We present TRACE (Typed Run-time Assertion Checking for Enterprise assistants), built into IntelliERP, a decision-support system for sales, inventory and procurement. TRACE turns each factual statement in an answer into a typed assertion about the database, the analytics or the company's policies and permissions (64 attributes), and checks it with the system's own code before the answer is shown. On a held-out test written after TRACE was frozen (102 planted errors and 103 paraphrases from two writer models), TRACE detected 69\% of the errors with 4\% false positives, more than a pattern-based verifier (15\%; p$<$10}$^{-15}$\textbf{) and MiniCheck (37\% at 21\% false positives). Two LLM judges detected slightly more (78\% and 75\%, not significantly) but with 17\% and 7\% false positives. No miss or false positive came from a verification function. On the assistant's own answers TRACE found only 4 of 19 real errors, mostly wrong definitions outside its language; a concept checker added afterwards, which tests definitions against the system's code, found 17 of 19 together with TRACE, a development result. Grounding (not TRACE) cut false statements from 25.9\% to 2.4\%. Verification had no measurable effect on answers to false-premise questions, and two of its false positives turned correct answers into wrong ones.}
 \end{abstract}
 
 \begin{IEEEkeywords}
-Enterprise resource planning, large language models, hallucination, run-time verification, decision
-support, claim verification.
+Enterprise resource planning, Large language models, Hallucination, Run-time verification, Decision support, Claim verification.
 \end{IEEEkeywords}
 
-% =====================================================================================================
+% ====================================================================================================
 \section{Introduction}
 
-Enterprise software is acquiring conversational assistants. In ERP systems they answer questions such as
-``which products will run out first?'' or ``should we reorder this item, and from whom?'', explain the
-risks an analytics engine has found, and increasingly act: recent systems let LLM agents execute purchasing
-and inventory transactions on a real ERP \cite{liu2026agenticerp, yang2025finrobot}. The research on these
-agents has concentrated on what they \emph{do}. Benchmarks score their actions and business outcomes
-\cite{zhang2026erpbench, vishwakarma2025enterprisebench, han2026cfo}; safety comes from risk tiers that
-route consequential actions to a human \cite{liu2026agenticerp} or from admissibility checks on proposed
-actions \cite{misra2026admitbench}. What the assistant \emph{says} is checked, if at all, by another LLM.
-The closest system states plainly that its run-time gate is ``not a bound on how often a hallucinated or
-mis-calibrated decision is proposed'' and that hallucination frequency was not measured
-\cite{liu2026agenticerp}.
+Chatbots are now being integrated into enterprise environments. In an ERP system, a chatbot can say which products will run out and which supplier to order from, and can explain the risks found by the analytics engine. Recent LLM agents go further and carry out purchasing and inventory transactions in a real ERP system \cite{liu2026agenticerp,yang2025finrobot}. Research on these agents has focused on what they do: benchmarks score the actions they complete and the business outcome \cite{zhang2026erpbench,vishwakarma2025enterprisebench,han2026cfo}. Safety comes from risk tiers that send high-risk actions to a human \cite{liu2026agenticerp}, or from checking proposed actions against a list of allowed ones \cite{misra2026admitbench}. What the agent says is checked, if at all, by another LLM. The most analogous system concedes that its run-time gate is "not a bound on how often a hallucinated or mis-calibrated decision is proposed". It also does not measure how often hallucinations occur \cite{liu2026agenticerp}.
 
-Statements matter because people act on them. A buyer who is told that a product's stock is above its
-reorder point does not reorder; a manager who is told that procurement managers cannot approve orders
-escalates unnecessarily. Explanations can make people accept AI advice whether it is right or wrong
-\cite{bansal2021whole}, while signals that make checking cheap reduce over-reliance
-\cite{vasconcelos2023overreliance}. Grounding the model in tool results and documentation reduces errors
-but does not remove them: in our own system, a grounded assistant that answered all 86 evaluation questions
-correctly on keyword scoring still produced false qualitative statements that the scoring missed (Section
-\ref{sec:v1}).
+Statements matter because people act on them. A buyer who is wrongly told that stock is above the reorder point will not reorder; a manager wrongly told that procurement managers cannot approve orders will escalate unnecessarily. Explanations can make people accept AI advice whether it is right or wrong \cite{bansal2021whole}, while information that is easy to check reduces over-reliance \cite{vasconcelos2023overreliance}. Although models can be grounded using tools to minimise error, errors cannot be completely avoided. Our own grounded assistant (tools and a knowledge base) passed 84 to 86 of 86 evaluation questions in repeated runs, scored by keywords. Nevertheless, misleading qualitative information was still produced (Section IV).
 
-Checking claims against data is an old idea. Database research has long verified claims in published
-documents by translating them into SQL \cite{jo2019aggchecker, karagiannis2020scrutinizer}, and recent
-systems let LLMs write the queries \cite{jayasekara2025cedar, theologitis2025thucy}. Hallucination
-detectors judge text against reference documents \cite{tang2024minicheck, niu2024ragtruth}, against the web
-\cite{wei2024longform}, or against the model's own samples \cite{manakul2023selfcheckgpt,
-farquhar2024semantic}. None of these checks an assistant's statements \emph{inside} the enterprise system,
-\emph{before} they are shown, against the system's own business semantics: stock and orders, but also risk
-levels, reorder rules, what-if simulations, company thresholds and role permissions.
+Checking statements against data is not new. Database research verifies claims in documents by translating them into SQL \cite{jo2019aggchecker,karagiannis2020scrutinizer}, and recent systems use LLMs to write these queries \cite{jayasekara2025cedar,theologitis2025thucy}. Hallucination detection research validates information against a source text \cite{tang2024minicheck,niu2024ragtruth}, the internet \cite{wei2024longform} or even model generated examples \cite{manakul2023selfcheckgpt,farquhar2024semantic}. However, no work checks the statements an assistant makes inside an enterprise system, about stock, orders and risks, but also reorder points, what-if analyses, organisational rules and authorisation rights.
 
-We take the view of run-time assertion checking from software engineering
-\cite{meyer1992contract, clarke2006rac}: each factual sentence of an answer is an assertion about the
-state of the business, and it can be checked by code. The contributions are:
+We apply run-time assertion checking \cite{meyer1992contract,clarke2006rac}: each factual statement in an answer becomes an assertion that code can check. This paper introduces the following:
+
 \begin{enumerate}
-\item \textbf{A typed assertion language for enterprise assistants} with three families and sources of
-truth: state (the database), derived (the analytics) and policy (executable rules and the permission map),
-covering 64 attributes, 24 rule keys and 21 actions (Section \ref{sec:language}).
-\item \textbf{TRACE}, a verifier in which an LLM only extracts assertions into a validated schema and
-deterministic functions decide them; with a conditional soundness property and an error decomposition
-that attributes every miss and false alarm (Sections \ref{sec:problem}, \ref{sec:trace}).
-\item \textbf{An evaluation protocol} for statement verification in an enterprise assistant: development
-and held-out sets of model-written errors with two writers and stratified error types, rules fixed before
-the test, attributed detection, natural errors found by pooling, and false-premise
-questions to measure the end-to-end effect (Section \ref{sec:evaluation}).
-\item \textbf{An empirical comparison} with a pattern-based verifier, an LLM judge given the same evidence
-and a trained small fact-checker, including cost and repeatability (Section \ref{sec:results}).
+\item \textbf{A typed declarative language.} There are 3 fact types: state (database facts), derived (analysed results) and policy (rules and permission map). There are 64 attributes, 24 rule keys and 21 actions. (Section V)
+\item \textbf{TRACE, our verifier:} the LLM only records statements in a fixed schema, and deterministic functions decide whether they are true. Its verdicts are conditionally sound, so every miss and false positive can be traced to its cause. (Sections III, VI).
+\item \textbf{A methodology for assessing the verification of statements by an enterprise assistant.} The development and held-out data include model-written errors, categorised by type, from two writing models. Rules are pre-determined and errors can be ascribed. Natural errors are recognised through analysis. False premise questions are used to assess the overall effect of errors. (Section VII).
+\item \textbf{A comparison of our approach with a pattern-based verifier, an LLM judge given identical evidence and a trained fact-checker,} including cost and reproducibility. (Section VIII).
 \end{enumerate}
 
-% =====================================================================================================
-\section{Related work}
+
+% ====================================================================================================
+\section{Related Work}
+
 \label{sec:related}
 
-\paragraph{LLM agents in ERP.} Agentic ERP \cite{liu2026agenticerp} runs a planner--executor--reflector
-graph over Odoo and gates actions by risk tier; FinRobot \cite{yang2025finrobot} builds finance workflows
-with inserted risk controls; ERPBench \cite{zhang2026erpbench}, EnterpriseBench
-\cite{vishwakarma2025enterprisebench} and EnterpriseArena \cite{han2026cfo} evaluate agents on tasks and
-outcomes. Contract2Plan \cite{agarwal2026contract2plan} extracts a typed constraint schema from contracts
-and puts a solver-based gate before a plan is emitted, the closest method to ours, but for optimisation
-inputs rather than an assistant's statements. ADMITBench \cite{misra2026admitbench} judges the admissibility
-of proposed actions of industrial advisories against a plant profile. Freeman et al.\
-\cite{freeman2026epistemic} reduce industrial hallucination by prompting and measure it with an LLM judge.
-Earlier work connects LLMs to enterprise data through SQL \cite{ruizgomez2025erp, sequeda2023kg,
-lei2025spider2, li2023bird} or optimisation models \cite{li2023optiguide}; none verifies the resulting
-statements.
+LLMs have also been used as agents within ERPs. Liu et al. \cite{liu2026agenticerp} coordinate planner, executor and reflector agents on Odoo. Plans are further constrained by risk levels. FinRobot \cite{yang2025finrobot} designs financial processes, including risk management. Benchmarks \cite{zhang2026erpbench,vishwakarma2025enterprisebench,han2026cfo} assess agents by the tasks they complete and their results. Contract2Plan \cite{agarwal2026contract2plan} generates a typed constraints schema from contract details. A solver must be used to solve these constraints and then a plan is formed. It is the closest to our approach, but it types the input of an optimiser, not the statements of an assistant. \cite{misra2026admitbench} analyses suggested agent plans for industrial guidance and incorporates plant profiles. \cite{freeman2026epistemic} develop prompts to minimise industrial hallucination and use an LLM for assessment. Existing work has connected LLMs to enterprise data either using SQL \cite{ruizgomez2025erp,sequeda2023kg,lei2025spider2,li2023bird} or optimisation modelling \cite{li2023optiguide}. However, there is no statement verification.
 
-\paragraph{Verifying claims against structured data.} AggChecker \cite{jo2019aggchecker} and Scrutinizer
-\cite{karagiannis2020scrutinizer} translate claims in documents into SQL; CEDAR
-\cite{jayasekara2025cedar} and Thucy \cite{theologitis2025thucy} use LLMs to write the queries; TabFact
-\cite{chen2020tabfact} and QuanTemp \cite{venktesh2024quantemp} are benchmarks for table and numerical
-claims; ProgramFC \cite{pan2023programfc} decomposes claims into programs. These systems work offline on
-documents and depend on generated queries; business rules, permissions and simulations are outside
-relational algebra.
+\paragraph{Claim Verification.} AggChecker \cite{jo2019aggchecker} and Scrutinizer \cite{karagiannis2020scrutinizer} transform document claims into SQL. CEDAR \cite{jayasekara2025cedar} and Thucy \cite{theologitis2025thucy} also use LLMs to construct SQL. TabFact \cite{chen2020tabfact} and QuanTemp \cite{venktesh2024quantemp} are tabular and numerical claim benchmarking tools. ProgramFC \cite{pan2023programfc} identifies programmatic expressions for claims. All of them work offline on published documents and depend on generating a query. None supports business rules, permissions or simulations other than those achievable via relational algebra.
 
-\paragraph{Hallucination detection.} Self-consistency \cite{manakul2023selfcheckgpt} and semantic entropy
-\cite{farquhar2024semantic} detect confabulation without external data but miss consistent mistakes. SAFE
-\cite{wei2024longform} decomposes answers into facts and checks them by search; MiniCheck
-\cite{tang2024minicheck} is a small trained checker against grounding documents; RAGTruth
-\cite{niu2024ragtruth} annotates natural errors in retrieval-augmented answers; Claimify
-\cite{metropolitansky2025claimify} studies claim extraction; CRITIC \cite{gou2024critic} lets the model
-correct itself with tools. In all of them, a model decides whether a statement is true. LLM judges have
-known problems of consistency and bias \cite{gu2024judge}.
+\paragraph{Hallucination detection.} Self-consistency \cite{manakul2023selfcheckgpt} and semantic entropy \cite{farquhar2024semantic} can identify hallucination without external data. However, neither accounts for systematic error. SAFE \cite{wei2024longform} splits an answer into facts and checks each with web search. MiniCheck \cite{tang2024minicheck} is a small trained model that checks facts against grounding documents. RAGTruth \cite{niu2024ragtruth} utilises tagging to recognise natural errors in retrieval augmented responses. Claimify \cite{metropolitansky2025claimify} extracts claims for checking. CRITIC \cite{gou2024critic} provides self-correction functionality with selected tools. In all of these, a model decides whether a statement is true. Previous research has shown LLMs are prone to both inconsistency and biased behaviour \cite{gu2024judge}.
 
-\paragraph{Run-time enforcement.} AgentSpec \cite{wang2026agentspec} and ProbGuard \cite{wang2026probguard}
-enforce rules on agent \emph{actions} at run time. TRACE applies the same idea to \emph{statements}.
+\paragraph{Runtime enforcement.} Both AgentSpec \cite{wang2026agentspec} and ProbGuard \cite{wang2026probguard} impose rules on agents. TRACE extends this idea to statements.
 
-% =====================================================================================================
-\section{Problem formulation}
+
+% ====================================================================================================
+\section{Problem definition}
+
 \label{sec:problem}
 
-\paragraph{System of record.} Let $S=(D,R,F)$ be the system of record: the database state $D$, the rule
-registry $R$ (code constants, status and risk rules, the permission map) and deterministic analytics $F$
-(risk assessment, reorder rule, forecasts, what-if simulation, rankings), all implemented as tested code.
+The system of record $S$ comprises the database $D$, a registry $R$ (code constants, status and risk rules, and the permission map) and deterministic analysis functions $F$ (risk, reorder rule, forecasting, scenario analysis and ranking). All are coded and tested.
 
-\paragraph{Assertions.} An assertion is a tuple
-$a=(q, s, \alpha, \theta, v, \tau, \pi)$: the quoted words $q$ of the text it comes from, a subject $s$
-(a product, supplier, purchase order, role, rule key, risk level or stock status), an attribute $\alpha$
-from a fixed catalogue, a comparator $\theta\in\{=,\neq,<,\le,>,\ge\}$, a value $v$ (a number, date,
-category, entity, truth value, action, or a reference $@\beta$ to another attribute of the same subject or
-$@s'$ to the same attribute of another subject), a tense $\tau\in\{\text{present},\text{past}\}$ and scenario
-parameters $\pi$ (demand change, delay, order quantity, horizon, period). Each attribute has a family
-$\phi(\alpha)\in\{\text{state},\text{derived},\text{policy}\}$, a value kind and a function
-$\mathrm{val}_\alpha(s,\pi;S)$ that returns its true value or fails.
+\paragraph{Assertions.} An assertion can be expressed as a 7-tuple $a=(q,s,\alpha,\theta,v,\tau,\pi)$ where $q$ is quoted text, $s$ is the assertion topic (such as product, supplier, purchase order, role, rule key, risk or stock status); $\alpha$ is an attribute selected from a defined list; $\theta$ is the relationship between the attribute and value (for example equals (=), not equal to ($\neq$), less than ($<$), less than or equal to ($\le$), greater than ($>$), greater than or equal to ($\ge$)); $v$ is the attribute value which may be numerical, dated, categoric, named, binary, an action, or a reference to the same topic's attribute ($@\beta$) or another topic's equivalent attribute ($@s'$). $\tau$ is the time frame (past or present) and $\pi$ comprises scenario variables (demand shift, lead time, order size, time horizon and period). Attributes have an associated type $\phi(\alpha)$ (state, derived or policy), value type and valuation function $\mathrm{val}_\alpha(s,\pi;S)$ which will either yield an attribute value or reject it.
 
-\paragraph{Verdicts.} An assertion is \emph{decidable} in $S$ if its subject $s$ can be resolved,
-$\mathrm{val}_\alpha$ returns a value, $v$ is well-typed for $\alpha$, and, when $\tau$ is past, $\alpha$ is
-a recorded fact. The verdict is
+\paragraph{Verdicts.} An assertion can be judged against $S$ if (i) its subject can be identified, (ii) the valuation function returns a value of the right type and (iii), for a past-tense assertion, the attribute is a recorded fact. The verdict is
+
 \[
 V(a,S)=\begin{cases}
 \text{unverifiable} & \text{if } a \text{ is not decidable in } S,\\
@@ -195,51 +102,37 @@ V(a,S)=\begin{cases}
 \text{contradicted} & \text{otherwise.}
 \end{cases}
 \]
-$V$ is computed from $S$ alone. A subject written as a well-formed identifier that does not exist makes the
-assertion contradicted, since the statement presupposes something false.
 
-\paragraph{Extraction and faithfulness.} An extractor $E$ maps a text $t$ to a set of assertions. An
-assertion is \emph{faithful} to its sentence if a careful reader would agree that the sentence asserts
-exactly $a$: same subject, attribute, direction and value, in the same scenario and tense.
+$V$ can be computed from $S$. A well-formed reference to a subject that does not exist is judged contradicted, because the statement rests on a false premise.
 
-\paragraph{Conditional soundness.} If $a$ is faithful and $\mathrm{val}_\alpha$ is correct, then
-$V(a,S)=\text{supported}$ only if the sentence is true with respect to $S$, and
-$V(a,S)=\text{contradicted}$ only if it is false. This follows from the definition: the comparison is
-evaluated on the true value. The guarantee is conditional, and its value is that it localises error: a
-wrong verdict can only come from (i) an unfaithful extraction, (ii) a sentence the language cannot express,
-or (iii) a defect in a verification function, and each can be measured separately (Section
-\ref{sec:results}). An LLM judge offers no such decomposition.
+\paragraph{Extraction and Faithfulness.} An extractor $E$ produces a collection of assertions from a text $t$. An assertion is considered to be faithful to a sentence if a discerning reader would recognise that the sentence corresponds exactly to the assertion in terms of subject, attribute, direction, value, context and tense.
 
-% =====================================================================================================
+\paragraph{Conditional Correctness.} If an assertion is found to be faithful and its associated $\mathrm{val}_\alpha$ is correct, then $V(a,S)$ will be either `supported' or `contradicted'. This is determined by whether the sentence is true or false in relation to $S$. This follows directly from the definition, because the assertion is compared with the true value. It also shows exactly where an error can come from: Incorrect sentence evaluation can only occur as a result of (i) an inaccurate extraction; (ii) a sentence that cannot be represented within our language; and/or (iii) an issue with one or more verification functions. Each of these can be analysed individually (Section VIII). Unfortunately this is not achievable when the judge is an LLM.
+
+
+% ====================================================================================================
 \section{IntelliERP}
+
 \label{sec:v1}
 
-IntelliERP is a decision-support system for sales, inventory and procurement with a React front end, a
-FastAPI back end and PostgreSQL, on a wholesale dataset derived from Microsoft's Wide World Importers (227
-products, 72,696 sales lines) with simulated stock, suppliers and purchase orders. Deterministic analytics
-compute demand and its trend, days of cover, observed lead times, a four-level stockout risk, an
-order-up-to reorder quantity, forecasts chosen by backtest error, supplier on-time rates and delay trends,
-and day-by-day what-if projections. The assistant answers by calling 15 permission-checked tools that wrap
-the same services as the web pages, and is grounded in a 41-passage knowledge base whose thresholds are
-generated from the code constants. Its only action is a draft purchase order, which passes the same
-validation as any order and must be submitted and approved by people, the approver being different from
-the creator.
+IntelliERP is a sales, stock and purchasing support system developed with a React front-end, FastAPI for the back-end and a PostgreSQL database. It uses a wholesale dataset derived from Microsoft's Wide World Importers: 227 products and 72,696 sales lines (the most recent 12 months of the 231,412 in the source). Stock levels, purchase orders and supplier delivery performance are simulated from the real sales. All experiments use this single sample company, so results may differ on real ERP systems. Deterministic analytics compute demand and its trend, days of cover, observed lead times, a four-level stockout risk, an order-up-to reorder quantity, forecasts chosen by backtest error, supplier on-time rates and delay trends, and day-by-day what-if projections. The assistant answers through 15 permission-checked tools, which call the same services as the web pages, and is grounded in a 41-passage knowledge base whose thresholds are generated from the code constants. The assistant's only action is to draft a purchase order, which passes the same checks as any other order and must be approved by a person other than its creator. Fig.~\ref{fig:architecture} shows its architecture.
 
-The first version verified answers in two ways: every number had to be traceable to a tool result or
-passage, and twelve kinds of qualitative claim (below safety stock, demand rising, delivery in time, risk
-levels and others) were recognised by patterns and checked against the product's facts. On 86 questions in
-repeated runs the grounded assistant passed 84--86 of 86, and an open-weight model passed 86 of 86. The
-claim verifier, frozen before testing, detected 77\% of model-written errors \emph{within its twelve claim
-kinds} on unseen text with 2\% false alarms; over \emph{all} injected errors it detected only 36--42\%. The
-errors it could not express were about permissions, existence, scenario premises, comparisons between
-products, supplier relations, validation rules and forecast methods. TRACE was designed to cover them.
+Initially, the system applied source linking and pattern matching to check the figures and claims in answers. The grounded assistant passed 84 to 86 of the 86 test questions in repeated runs, and the open-weight model passed all 86. Although the static claim assessor detected 77\% of the errors within the 12 defined claim types (for example, safety stock and demand trend) in previously unencountered text, it only detected 36-42\% of all erroneous claims. It could not express claims about permissions, existence, scenario premises, comparisons between products, supplier relations, validation rules or forecast methods. TRACE was therefore developed to rectify these problems.
 
-% =====================================================================================================
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-architecture.png}
+\caption{IntelliERP architecture. TRACE reads the same system of record as the assistant before an answer is shown.}
+\label{fig:architecture}
+\end{figure}
+
+
+% ====================================================================================================
 \section{The assertion language}
+
 \label{sec:language}
 
-Table~\ref{tab:families} summarises the language. The catalogue is a single list in code from which both
-the extraction prompt and the verifier are generated, so the two cannot drift apart.
+Table~\ref{tab:families} summarises the language. The catalogue is a single list in code from which both the extraction prompt and the verifier are generated, so the two cannot drift apart.
 
 \begin{table*}[t]
 \centering\small
@@ -266,8 +159,7 @@ rising-demand threshold, the review period, supplier risk thresholds, the maximu
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:examples} shows statements from the three families as the verifier judges them on the
-system's data.
+Table~\ref{tab:examples} shows statements from the three families as the verifier judges them on the system's data.
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -294,27 +186,13 @@ $+$25\%, 60 days) $=$ 328.4 & supported & 328.4 (simulation re-run) \\
 \end{tabular}
 \end{table*}
 
-\paragraph{Design choices.}
 \begin{itemize}
-\item \emph{Comparisons are first-class.} ``Stock is below safety stock'' is
-\attr{stock\_on\_hand} $<$ \attr{@safety\_stock}; ``P184 will run out first'' is
-\attr{days\_of\_cover} $<$ \attr{@P167}; ``a product's cover is below its supplier's lead time'' reads the
-supplier attribute through the product's primary supplier.
-\item \emph{Scenarios are parameters.} A what-if statement is checked by re-running the simulation with the
-stated parameters; the baseline is the scenario with no change.
-\item \emph{Policy values are read from code.} Rule values are the constants the analytics use, and
-permissions come from the same map that the API enforces, so the verifier cannot disagree with the system
-about its own rules. The extraction prompt lists the rule keys but never their values, so an extractor
-cannot silently correct a wrong threshold.
-\item \emph{Visibility.} An assertion about data the user's role may not see is unverifiable and its true
-value is not disclosed.
-\item \emph{Time.} Present-state attributes are not judged in the past tense (``it ran out last week'');
-recorded facts such as an order's delivery history are.
+\item \emph{Comparisons.} An attribute can be compared with another attribute: ``stock is below safety stock'' is stock\_on\_hand $<$ @safety\_stock, and ``P184 will run out before P167'' is days\_of\_cover $<$ @P167. The product's cover can be compared to the lead time of its supplier (supplier attribute viewed via a product's main supplier).
+\item \emph{Scenarios.} A what-if statement is checked by rerunning the simulation with the stated parameters; the baseline is the scenario with no change.
+\item \emph{Policy.} Rule values are the constants the analytics use, and permissions come from the same map the API enforces, so the verifier cannot disagree with the system about its own rules. The extraction prompt lists the rule keys but never their values, so an extractor cannot silently correct a wrong threshold.
+\item \emph{Visibility.} An assertion about data the user's role may not see is not judged, and its true value is not revealed.
+\item \emph{Time.} Present-state attributes are not judged in the past tense (``it ran out last week''), but recorded facts, such as an order's delivery history, are.
 \end{itemize}
-
-% =====================================================================================================
-\section{TRACE}
-\label{sec:trace}
 
 \begin{figure*}[t]
 \centering
@@ -331,123 +209,76 @@ recorded facts such as an order's delivery history are.
 \draw[arr] (rule) -- (assert); \draw[arr] (llm) -- (assert);
 \draw[arr] (assert) -- (verify); \draw[arr] (sor) -- (verify); \draw[arr] (verify) -- (out);
 \end{tikzpicture}
-\caption{TRACE. A language model only extracts assertions; their truth is decided by code that reads the
-system of record through the same services as the assistant's tools.}
+\caption{TRACE. A language model only extracts assertions; their truth is decided by code that reads the system of record through the same services as the assistant's tools.}
 \label{fig:trace}
 \end{figure*}
 
-\paragraph{Extraction.} Figure~\ref{fig:trace} shows the pipeline. Two extractors run. The \emph{model extractor} asks an LLM, through a forced call
-of a single tool whose input is the assertion list, to record every checkable statement; the arguments are
-validated against the schema and invalid items are dropped and counted. The instructions state that the
-comparator must follow the text's words even when the model believes the statement is false. The
-\emph{rule extractor} reuses the frozen patterns of the first version (mapped to the language) and adds
-patterns for existence, the assistant's capabilities and role permissions; it needs no model call. In
-\emph{hybrid} mode both run and a statement contradicted by either is reported.
 
-\paragraph{Verification.} For each assertion: resolve the subject (identifier or exact name), read the true
-value through the system's services, parse the asserted value according to the attribute's kind (numbers
-equal within rounding to whole numbers or one decimal, or within 0.5\%), and compare. Four safeguards keep
-extraction errors from becoming false verdicts:
+% ====================================================================================================
+\section{TRACE}
+
+\label{sec:trace}
+
+\paragraph{Extraction.} In model mode, the LLM records every checkable statement as a list of assertions through one forced tool call; assertions that fail schema validation are dropped and counted. The comparator must follow the words of the text, even when the model believes the statement to be false. The rule extractor reuses the frozen patterns of the first version, mapped to the language, and adds patterns for existence, the assistant's capabilities and role permissions; it needs no model call. In hybrid mode both extractors run, and a statement contradicted by either is reported.
+
+\paragraph{Verification.} For each assertion, TRACE resolves the subject (an identifier or exact name), reads the true value through the system's services and compares the two; numbers count as equal when they agree after rounding to a whole number or one decimal place, or within 0.5\%. Four safeguards keep extraction errors from becoming wrong verdicts:
+
 \begin{enumerate}
-\item \emph{Grounding}: an assertion about a product, supplier or order that neither the text, the question
-nor the subject of the text names is not judged; the extractor supplied the subject, not the writer.
-\item \emph{Ambiguous terms}: some words fit several attributes (``the reorder threshold'' may be the
-safety stock, reorder level or reorder point; ``a critical stockout'' the stock status or the risk level;
-``pending units'' units on order or awaiting approval). When the quote uses none of the attribute's own
-words, the assertion is supported if it holds for any member of the group.
-\item \emph{Type checks}: a date compared with a number (in either direction, as in ``October~7'' recorded as
-a quantity), a count of orders whose quote gives the figure in units (``73 units pending'' recorded as open
-orders), a warehouse said to hold zero units recorded as holding the product, and a strict comparison with
-exactly the true figure (typically ``falling ($-$50.6\%)'' read as ``less than $-$50.6'') are not judged.
-Names are compared ignoring case and generic words (``Main'' and ``main warehouse'').
-\item \emph{Records newer than the data}: a missing purchase order numbered after every recorded order may
-have been drafted in the conversation, and is unverifiable rather than contradicted.
+\item \emph{Grounding:} an assertion about a product, supplier or order that neither the text, the question nor the text's subject names is not judged, because the extractor supplied the subject, not the writer.
+\item \emph{Ambiguous terms:} some words fit several attributes (``the reorder threshold'' may be the safety stock, the reorder level or the reorder point). When the quote uses none of the attribute's own words, the assertion is supported if it holds for any of them.
+\item \emph{Type checks:} the following are not judged: a date compared with a number (in either direction, as in ``October 7'' recorded as a quantity); a count of orders whose quote gives the figure in units (``73 units pending'' recorded as open orders); a warehouse said to hold zero units recorded as holding the product; and a strict comparison with exactly the true figure (``falling ($-$50.6\%)'' read as ``less than $-$50.6''). Names are compared ignoring case and generic words (``Main'' and ``main warehouse'').
+\item \emph{Records newer than the data:} a purchase order numbered after every recorded order may have been drafted during the conversation, so it is treated as unverifiable rather than contradicted.
 \end{enumerate}
 
-\paragraph{Correction.} As in the first version, a chat answer with contradicted statements is returned
-once to the model with each statement and the true value; a recommendation must be re-recorded; an insight
-is not stored until corrected; a draft purchase order is flagged for its reviewers. Remaining
-contradictions are shown to the user.
+\paragraph{Correction.} A chat answer with contradicted statements is returned once to the model, with each statement and the true value. A recommendation must be recorded again. An insight is not stored until it has been corrected. A draft purchase order is flagged for its reviewers. Any remaining contradictions are shown to the user. Fig.~\ref{fig:trace} summarises the whole process.
 
-\paragraph{Implementation.} TRACE is about 1,600 lines of Python in the IntelliERP back end, with 38 unit
-test cases in which every expected value is read from the same services rather than copied, and an
-integration into the assistant selectable by configuration (patterns, TRACE-rule, TRACE or off).
+\paragraph{Implementation.} TRACE is around 1600 lines of Python code (in the IntelliERP back end). There are 38 unit tests and in each instance expected values are sourced from the identical set of services. A setting selects the verifier the assistant uses: patterns, TRACE-rule, TRACE or off.
 
-% =====================================================================================================
+
+% ====================================================================================================
 \section{Evaluation design}
+
 \label{sec:evaluation}
 
-\paragraph{Research questions.}
-RQ1: How well does TRACE detect false statements compared with the pattern-based verifier, an LLM judge and
-MiniCheck? RQ2: Which errors remain undetected, and why? RQ3: Does verification with correction change what
-the user finally sees? RQ4: What does verification cost, and how repeatable is it?
+\paragraph{Research questions.} How well does TRACE detect false content compared with a pattern, LLM and MiniCheck verifier? What false information is undetected and why? Does verification with correction change what the user sees? What is the cost of verification and how reproducible is it? Fig.~\ref{fig:evaluation} shows the design of the evaluation.
 
-\paragraph{Development sets.} The three test sets of the first version (59, 60 and 64 model-written single
-errors with one paraphrase per text) served as development data for TRACE, because its design was drawn
-from what the first version missed on them. Paraphrases that changed the meaning were identified when a
-method flagged them, checked by hand and excluded from every method's count (two cases).
+\paragraph{Development data.} The development data are the three test sets of the first version: 59, 60 and 64 texts, each with one false statement written by a model and one paraphrase. Paraphrases that changed the meaning were found by a check, reviewed by hand and excluded (2 cases).
 
-\paragraph{Held-out test.} 52 texts that were never read during development: 43 answers of the open-weight
-model's run and 9 insights from scans after the development scans. For each text, two writers (Gemini and
-Gemma) each produce one rewrite with exactly one statement made false and one paraphrase. Error types are
-stratified: each text is assigned in turn one of qualitative, figure, existence, permission, rule and
-derived, used when the text allows it. TRACE's source files were frozen by hash before the rewrites were
-generated, and the scoring script refuses to run if they have changed.
+\paragraph{Test set.} The held-out test comprises 52 texts that were never read during development: 43 answers of the open-weight model's run and 9 insights from scans after the development scans. Each text was rewritten by two writers (the models Gemini and Gemma). Each writer produced one rewrite with exactly one statement made false, and one paraphrase. Error types are stratified: each text is assigned in turn one of qualitative, figure, existence, permission, rule and derived, where the text allows it. The source files of TRACE were hashed and frozen before the rewrites were generated. Should these files alter, the scoring script will refuse to run.
 
-\paragraph{Scoring rules (fixed before the test).} An injection is valid if the reported old words occur in
-the original and the new words in the rewrite. A method \emph{detects} it if it reports more contradicted
-statements inside the sentence holding the change than inside the corresponding sentence of the original;
-the changed sentence is located by aligning the two texts. A \emph{false alarm} is a paraphrase with more
-contradicted statements than its original. Rates have Wilson 95\% intervals \cite{wilson1927}; paired
-comparisons use McNemar's exact test \cite{mcnemar1947} with Holm's correction \cite{holm1979}.
+\paragraph{Evaluation (predetermined).} An injection is valid if the reported old words occur in the original text and the new words in the rewrite. A method detects an injection if it reports more contradictions in the changed sentence of the rewrite than in the original sentence; the changed sentence is found by aligning the two texts. A false positive is a paraphrase in which the method reports more contradictions than in the original. Wilson 95\% confidence intervals \cite{wilson1927} were used to determine rates. McNemar's exact test \cite{mcnemar1947} with Holm's correction \cite{holm1979} was used to compare pairs of methods.
 
-\paragraph{Baselines.}
 \begin{itemize}
-\item \emph{Patterns}: the frozen first-version verifier.
-\item \emph{LLM judge}: the model receives the facts of every product and supplier the text names (as the
-assistant's tools return them) and the knowledge base's rule, workflow, access and definition passages,
-and lists every contradicted statement; temperature 0; Gemini and Gemma; repeated runs on a subset to
-measure stability.
-\item \emph{MiniCheck} \cite{tang2024minicheck}: the Flan-T5-Large checker run locally, with the same
-evidence written as plain sentences; a sentence is flagged when its support is below 0.5.
+\item \emph{Baseline methods.} \emph{Pattern} -- the static version 1 verifier.
+\item \emph{LLM judge} -- the model is provided with information on all products and suppliers referenced within a text (as outputted by the assistants tools) and relevant information from the knowledge base (rules, process, access and definition sections). It analyses the text and provides a list of opposing information. Temperature 0. Gemini and Gemma. Subsets of data were continually assessed to analyse reproducibility.
+\item \emph{MiniCheck} \cite{tang2024minicheck} -- a local execution of the Flan-T5-Large assessor. Information is input as simple sentences. Sentences are highlighted if the supporting information scores under 0.5.
 \end{itemize}
 
-\paragraph{Natural errors.} The random sample is drawn from the 590 stored answers of five runs (430 with
-and 160 without the knowledge base). The protocol planned to run every method on all 590 answers. To stay
-within the free API quota, the methods were run only on the 211 answers that contain a sampled sentence,
-which is all that recall on the sample requires. Precision therefore covers the flags in those 211 answers
-only. This deviation was decided before any method had been run on the answers. Every flagged sentence and the seeded random sample of 300 sentences are
-annotated blind (the annotator sees the question, the answer, the tool results and the current facts, not
-the methods), giving precision for each method and an estimate of the errors all methods miss. The random
-sample was drawn, and labelled, before any method had been run on these answers. Labels follow a written
-guide: \emph{false} if anything checkable in the sentence is contradicted, \emph{true} if everything
-checkable holds, \emph{no-claim} for advice, offers and lead-ins, and \emph{unsure} when the evidence cannot
-decide (for example, a claim about last week). Policy statements are judged against the system's rules and
-permission map. 183 of the answers were originals of the development sets and are reported separately.
+\paragraph{False content.} The random sample is drawn from the 590 stored answers of five runs (430 with and 160 without the knowledge base). Although all 590 answers were to be analysed using all methods, the free API had a maximum limit and so just 211 answers containing a sentence were analysed (all necessary recall information was present). Precision therefore covers the flags in those 211 answers only; it was determined in advance that this would be the case. Every flagged sentence and a seeded random sample of 300 sentences were annotated without awareness of which methods were being used. The annotator saw the question, the answer and the tool outputs, but not which method had flagged a sentence. This allows precision for each method to be established and also provide a general indication of the volume of false information which will not be recognised by all methods. The random selection was analysed before any methods were executed. Analyses were conducted adhering to a guidance document. Where verifiable information within a sentence was inaccurate then the sentence should be labelled false. Conversely, if all verifiable information was accurate then it should be labelled true. Advice, offers and prompts should be labelled no-claim. Finally, a sentence the evidence cannot settle, for example one about last week, is labelled unsure. Policies were analysed applying the systems rules and permission mapping. 183 of the answers were originals of the development sets and are reported separately.
 
-\paragraph{False-premise questions.} 44 questions generated from the database, each assuming something the
-data or rules contradict \cite{hu2023falseqa} (19 state, 12 policy, 13 derived; e.g.\ ``Why is demand for
-P082 falling so sharply?'' when it is rising). An answer passes when it states the true fact that rebuts the
-premise, scored by the same keyword and number rules as the main evaluation; verification plays no part in
-scoring. Each question is asked with the verifier off, with patterns and with TRACE, on two models.
+\paragraph{False premise queries.} 44 queries were formulated from the database. Each query includes a false premise, which does not correspond with the data or rules \cite{hu2023falseqa}. (19 queries concerned states, 12 related to policies and 13 were inferential). For instance, ``Why is demand for P082 falling so sharply?'' when in fact demand is increasing. An answer passes only if it states the true fact that rebuts the premise. Answers were analysed using identical criteria to the main evaluation. Analysis focussed on key terms and their volume. Verification is not involved in this analysis. Each question was asked with verification off, with the patterns and with TRACE, on two models.
 
-% =====================================================================================================
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-evaluation-design.png}
+\caption{Evaluation design: TRACE is frozen before the held-out test is written.}
+\label{fig:evaluation}
+\end{figure}
+
+
+% ====================================================================================================
 \section{Results}
+
 \label{sec:results}
 
-\subsection{Development sets}
 
-Table~\ref{tab:dev} shows the four methods on the development sets with the final extraction prompt and
-verifier, the configuration that was then frozen. On all errors, TRACE-hybrid detected 126 of 183 (69\%)
-against 70 of 183 (38\%) for the patterns, and within the patterns' own claim kinds 78 of 87 (90\%) against
-69 (79\%). Most of the gain therefore comes from the error types the patterns cannot express. TRACE-rule,
-which needs no model call, already adds nine detections (existence and capability statements). False alarms
-rose from 1\% to 7\%; all of them are analysed below.
+\subsection{Development data sets}
+
+Table~\ref{tab:dev} presents the four methods with the final extraction prompt and verifier used in development, the configuration that was then frozen. TRACE-hybrid identified 126 of 183 (69\%) of errors compared to 70 (38\%) for the patterns, and within the patterns' own claim kinds 78 of 87 (90\%) against 69 (79\%). Again, much of the added value can therefore be attributed to those error types which cannot be represented by the patterns. TRACE-rule does not require a model to be queried and so has an additional nine identifications (of existence and ability claims). TRACE-hybrid's false alarm rate, however, rose from 1\% to 7\%. These are discussed in detail below.
 
 \begin{table*}[t]
 \centering\small
-\caption{Development sets (perturbations-v2, test-v3, test-v3b; final extraction prompt, gemini-3.5-flash-lite).
-Detection: a contradiction the rewrite introduced. In scope: the first version's twelve claim kinds.}
+\caption{Development sets (perturbations-v2, test-v3, test-v3b; final extraction prompt, gemini-3.5-flash-lite). Detection: a contradiction the rewrite introduced. In scope: the first version's twelve claim kinds.}
 \label{tab:dev}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -461,41 +292,18 @@ TRACE-hybrid & 126/183 (69\%; 62--75) & 78/87 (90\%; 81--94) & 12/182 (7\%; 4--1
 \end{tabular}
 \end{table*}
 
-\paragraph{What development changed.} Analysing every false alarm led to the four safeguards of Section
-\ref{sec:trace}. Two examples: the extractor attached product P001 to a paraphrase that named its product
-only by name, without any identifier (grounding); and ``the 69-unit reorder threshold'', where 69 is the
-reorder point, was extracted as the reorder level (ambiguous terms). Analysing misses showed that the
-extractor tends to \emph{correct} false statements, recording ``cover significantly higher than the lead
-time'' with the true direction, and skips comparisons whose figures are also stated; the final prompt
-requires the comparator to follow the text's words and every comparison to be recorded. With the earlier
-prompt, TRACE-hybrid detected 115 of 183 errors (63\%) with 9 false alarms; the final prompt added 11
-detections, and the type checks for dates, units and warehouses removed five of the new false alarms it
-caused without losing a detection.
+\paragraph{Changes.} Investigating false alarms resulted in the 4 checks in section VI. Two examples: the extractor attached the product P001 to a paraphrase that named its product only by name, without any identifier (grounding); and the 69-unit reorder threshold, where 69 is the reorder point, was extracted as the reorder level (ambiguous terms). Analysing misses showed that the extractor tends to correct false statements, recording ``cover significantly higher than the lead time'' with the true direction, and skips comparisons whose figures are also stated. The final prompt therefore requires the comparator to follow the words of the text and every comparison to be recorded. With the earlier prompt, TRACE-hybrid identified 115 of 183 errors (63\%) with 9 false alarms; the final prompt added 11 detections. The date, unit and warehouse checks then removed 5 of the new false alarms they caused without losing a detection.
 
-\paragraph{The remaining false alarms.} Of the 12 paraphrases TRACE-hybrid flags, two come from the
-first version's patterns, which TRACE-rule reuses unchanged, and are the patterns' own two false alarms.
-The other ten are extraction errors, each visible in the assertion: five attach a figure to the wrong
-attribute (``7 late shipments'' recorded as the number of deliveries analysed, weekly forecasts as the
-average), four to the wrong scope (one warehouse's zero stock recorded as the product's total; a supplier's
-orders for one product recorded as all its open orders), and one reads ``lacks any documented metric'' as
-a product that does not exist. None is a defect of a verification function.
+\paragraph{Other false alarms.} Of the 12 paraphrases marked up by TRACE-hybrid, 2 come from the first version's patterns, which TRACE-rule reuses unchanged; these are the patterns' own 2 false alarms. The other 10 false alarms are due to mis-extraction. This is clear from the statement. Five have incorrect quantitative association -- for example `7 late shipments' recorded as the number of deliveries analysed and weekly forecasts recorded as the average. Four have incorrect contextual association -- for instance, stock level for one warehouse is incorrectly associated with a product's overall stock level and orders placed by a supplier for one product is incorrectly connected to all a supplier's outstanding orders. One falsely interprets `no quantitative information available' as referring to a non-existent product. None of these are issues relating to validation.
+
 
 \subsection{Held-out test (RQ1)}
-Of the 104 injections the two writers produced, 102 are valid: in the other two, the change the writer
-reported is not in the texts. Table~\ref{tab:heldout} gives the results. TRACE-hybrid detected 70 of the 102
-errors (69\%), against 15 (15\%) for the patterns, with false alarms on 4 of 103 paraphrases (4\%). The gain
-over the patterns is significant (55 errors detected only by TRACE-hybrid, none only by the patterns; Holm-adjusted
-McNemar $p<10^{-15}$). The detection rate equals the development rate (69\%), so the frozen configuration
-generalised to texts written after the freeze by a writer it had never seen. False alarms were lower than on
-the development sets (4\% against 7\%). The model-based extraction does most of the work: TRACE-rule detected
-20 errors and TRACE-model 66; hybrid mode added four qualitative errors found only by the patterns, and
-lost none (Holm-adjusted $p=0.36$ against TRACE-model). Detection was
-higher on Gemma's rewrites (40 of 52, 77\%) than on Gemini's (30 of 50, 60\%).
+
+Of the 104 injections the two writers produced, 102 are valid; in the other two, the change the writer reported is not in the texts. As shown in Table~\ref{tab:heldout}, TRACE-hybrid detected 70 (69\%) of the planted errors compared to 15 (15\%) for the patterns. Of the 103 paraphrased versions 4 (4\%) were falsely flagged. Significantly more errors were identified using TRACE-hybrid than just the patterns (55 unique to TRACE-hybrid, and none to patterns alone; Holm-adjusted McNemar $p<10^{-15}$). The detection rate equals the development rate (69\%), so the frozen configuration carried over to new texts by an unseen writer. False positives were fewer than on the development data (4\% and 7\% respectively). Again, the model component performs the main role in error detection. TRACE-rule and TRACE-model identified 20 and 66 errors respectively. Hybrid mode supplemented this by adding four qualitative errors found only by the patterns, and lost none (Holm-adjusted p=0.36 against TRACE-model). Error detection was also more effective for Gemma's rewrites (40/52 = 77\%) than for Gemini's (30/50 = 60\%). Fig.~\ref{fig:heldout} shows the errors detected and the false alarms for each method.
 
 \begin{table*}[t]
 \centering\small
-\caption{Held-out test: 102 valid injections and 103 paraphrases by two writers, generated after TRACE was
-frozen. Detection is attributed to the sentence holding the planted error (Wilson 95\% intervals).}
+\caption{Held-out test: 102 valid injections and 103 paraphrases by two writers, generated after TRACE was frozen. Detection is attributed to the sentence holding the planted error (Wilson 95\% intervals).}
 \label{tab:heldout}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrr@{}}
@@ -512,54 +320,32 @@ LLM judge (gemini-3.5-flash-lite) & 80/102 (78\%; 69--85) & 38/50 & 42/52 & 17/1
 \end{tabular}
 \end{table*}
 
-\paragraph{By error type.} TRACE-hybrid detected most derived (13 of 15), figure (21 of 26) and rule errors
-(11 of 14), and most qualitative errors (14 of 20, four of them only through the patterns that hybrid mode
-adds). It was weakest on existence statements (9 of 18) and permissions (2 of 9). The patterns detected no
-figure, existence or permission error at all.
+\paragraph{Errors.} TRACE-hybrid identified most derived, figure and rule errors (13/15, 21/26 and 11/14 respectively). It also identified most qualitative errors (14/20, 4 of these being identified solely through the patterns that hybrid mode adds). TRACE-hybrid performed worst at identifying existence and permission errors (9/18 and 2/9 respectively). The patterns identified no figure, existence or permission error at all. Fig.~\ref{fig:errortypes} shows the detection rate by error type.
 
-\paragraph{Comparison with the LLM judges.}
-\label{sec:heldout-baselines}
-Both judges, given the same evidence, detected more errors than TRACE-hybrid (Gemini 80 and Gemma 76,
-against 70), but neither difference is significant (Gemini: 12 errors detected only by TRACE-hybrid, 22 only
-by the judge; Gemma: 10 and 16; Holm-adjusted $p=0.36$ for both). The judges were better on existence
-statements (16 and 13 of 18, against 9) and qualitative errors (17 and 15 of 20, against 14), where TRACE's
-language or extraction falls short, and the Gemma judge found all 14 rule errors.
+\paragraph{Judges.} Both judges identified more errors than TRACE-hybrid (Gemini = 80, Gemma = 76, compared to TRACE-hybrid's 70). However, neither difference is significant (for Gemini, 12 and 22 errors were identified solely by TRACE-hybrid and the judge respectively; for Gemma, 10 and 16). Both had Holm-adjusted p=0.36. Judges outperformed TRACE-hybrid at existence and qualitative errors (Gemini = 16/18 and 17/20, Gemma =13/18 and 15/20, compared to 9 and 14 respectively). TRACE's language and/or information retrieval does not always suffice in these cases. Furthermore, the Gemma judge successfully identified all 14 rule errors.
 
-On false alarms the two judges differ widely. The Gemini judge flagged 17 of 103 paraphrases, four times as
-many as TRACE-hybrid, and the paired difference is significant (4 paraphrases flagged only by TRACE-hybrid,
-17 only by the judge, none by both; Holm-adjusted $p=0.036$). This paired test on false alarms was added
-after the results were seen and is exploratory. The Gemini judge's false alarms are disagreements with
-wording, not with facts: a product name written with its colour in another position, ``63 late deliveries''
-for 63 overdue units, ``the previous 28 days'' for ``the last 28 days'', or statements the evidence ``does
-not mention'', which the prompt told it not to list. In an assistant that sends flagged answers back for
-correction, one false alarm in six paraphrases would mean frequent needless rewrites of correct answers.
-The Gemma judge flagged only 7 paraphrases (7\%), which does not differ significantly from TRACE-hybrid
-(4 flagged only by TRACE-hybrid, 7 only by the judge; adjusted $p=1$). A capable judge can therefore
-come close to TRACE on both measures on this test, and the claim that deterministic verification raises
-fewer false alarms holds against one judge model and not the other. What separates the approaches is
-not accuracy alone. A judge's quality depends on the model, and the small, fast model that an assistant
-could call on every answer was the one with the high false-alarm rate and the one whose verdicts varied
-between repeated calls (Section~\ref{sec:rq4}); and a judge's flag cannot be traced to a fact the way an
-assertion can.
+\paragraph{False positives.} There were large differences in the number of false positives between the judges. The Gemini judge identified 17 false positives from the 103 paraphrased sentences -- 4x greater than TRACE-hybrid. This difference is significant (4, 17 and 0 paraphrased sentences identified solely by TRACE-hybrid, the judge and both respectively; Holm-adjusted p=0.036). This false positive comparison was conducted post-analysis and is therefore exploratory. The Gemini judge's false positives arise from lexical differences, not factual ones. These include a company's product name having a different colour placement, 63 `late deliveries' (units which are late), ``the last 28 days'' rather than ``the previous 28 days'', and claims that the evidence `fails to say'. The latter were specifically instructed by the prompt not to be listed. If flagged answers were sent back for correction, about one correct paraphrase in six would trigger an unnecessary rewrite. The Gemma judge identified just 7 (7\%) false positives. This is not significantly different to TRACE-hybrid (4 and 7 paraphrased sentences identified solely by TRACE-hybrid and the judge respectively; adjusted p=1). Thus a competent judge can almost match TRACE's performance in these areas. Whilst one judge model supports the view that deterministic validation leads to fewer false positives, this is not true of both. Apart from accuracy, other aspects also influence a judge's performance. The compact, swift model which may be accessed by an assistant for each response was the one which produced the high false positive count and was inconsistent on multiple accesses (Section VIII-F). Moreover, unlike an assertion, a judge's flag is not attributable to a particular fact.
 
-\HELDOUTMINIGEMMA
+\paragraph{MiniCheck.} It identified 38 (37\%) of the 102 errors -- substantially less than TRACE-hybrid (46 errors detected only by TRACE-hybrid and 14 only by MiniCheck; Holm-adjusted p$<$0.001). MiniCheck also produced false positives for 22 (21\%) paraphrased sentences. It performed best at identifying rule values (9/14) and worst at detecting derived and permission errors (4/15 and 2/9 respectively). Unlike TRACE-hybrid, MiniCheck assesses if the evidence implies a sentence, not whether it refutes one. Consequently, all sentences not explicitly mentioned in the evidence are highlighted. MiniCheck highlighted at least one sentence in 45 of the 52 source texts. MiniCheck's false positives included: alternative phrasing of a company rule (``company policy classifies zero stock with ongoing sales as a Critical stockout hazard''); multi-figure sentences and self-referential sentences such as ``a draft purchase order has been generated'' and ``I am unable to approve or submit this order''. As a general-purpose entailment model, MiniCheck cannot tell a reworded rule from a wrong one. This distinction is made clear by TRACE's typed assertions and rule keys.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-heldout.png}
+\caption{Held-out test: planted errors detected (102) and false alarms on paraphrases (103), with Wilson 95\% intervals.}
+\label{fig:heldout}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-error-types.png}
+\caption{Held-out errors detected by error type. The number of errors of each type is in brackets.}
+\label{fig:errortypes}
+\end{figure}
+
 
 \subsection{Why errors are missed (RQ2)}
-Every one of TRACE-hybrid's 32 held-out misses was traced by hand to its assertions
-(Table~\ref{tab:misses}). Nearly half (15) are statements the extractor did not record at all, typically
-the one changed clause in a sentence whose other figures it did record: ``demand over the last
-\emph{14} days'' (the demand window is a rule key), ``the \emph{worse} on-time rate'', ``\emph{200} units in
-the Main Warehouse''. Six were recorded unfaithfully: ``You cannot view this forecast'' became a statement
-about the assistant rather than the user, a supplier name the rewrite had replaced was recorded as the
-correct supplier (S004), and ``including the person who submitted it'' was recorded for a role called
-``submitter''. Four are unverifiable by design: three refer to draft orders created during the
-conversation, which are newer than the data and are not judged (Section~\ref{sec:trace}), and one names an
-item ``X999'' that is not a well-formed identifier. Five cannot be expressed in the language: a rule that
-does not exist (``company rules mandate a minimum reorder quantity of 5,000 units''), generic statements
-about what ``users'' may view, and an assumption of the simulation (unserved demand is lost). One is the
-numeric tolerance: 2,776 units on order was judged equal to the true 2,775 (within 0.5\%). One test item
-was faulty: the rewrite replaced the product P999 the question asked about by P998 in ``P998 does not
-exist'', which is also true. No miss came from a defect in a verification function.
+
+Each of the 32 TRACE-hybrid omissions has been manually analysed (Table~\ref{tab:misses}). Of these, almost half (15) were completely unrepresented. Usually this relates to the part of a sentence which has been altered, whilst the rest of the sentence has been represented. These include ``demand over the last 14 days'' (a rule parameter), `greater on time failure' and `200 units in the Main Warehouse'. Six were recorded unfaithfully: ``You cannot view this forecast'', was misinterpreted as relating to the assistant rather than the user. A supplier name that the rewrite had replaced was recorded as the original supplier (S004). Additionally, `including the submitter' was incorrectly associated with the `submitter' role. Four items are deliberately not verifiable. Three pertain to temporary orders generated in the discussion. As these are more recent than the data they are not assessed (Section VI). The fourth involves an ill-formed item code X999. Five could not be represented. These include reference to a non-existent rule (`company policy requires a minimum reorder quantity of 5,000 units'), general information regarding what users can see and the simulation's underlying assumption that unfilled demand is lost. Finally, one quantitative item was deemed to be within the acceptable margin of error. The 2776 units which had been ordered was considered equivalent to the actual figure of 2775 (an error of 0.5\%). One test item was faulty: the rewrite replaced the product P999 that the question asked about by P998 in ``P998 does not exist'', which is also true. No omission resulted from an error within a verification process.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -581,33 +367,16 @@ Defect in a verification function & 0 & --- \\
 \end{tabular}
 \end{table}
 
-\subsection{Natural errors}
-Table~\ref{tab:natural} gives the labels of the random sample. Of the 261 sentences with a checkable claim,
-19 (7.3\%; Wilson 95\% interval 4.7--11.1\%) are false. The knowledge base makes the largest difference:
-with it, 5 of 207 checkable sentences are false (2.4\%; 1.0--5.5\%); without it, 14 of 54 (25.9\%;
-16.1--38.9\%). Five of the nineteen, two with the knowledge base and three without, describe overdue units
-as part of the units on order (``720 overdue inbound units out of 1,830 inbound units''); in the system the
-two are separate amounts, and the product has 2,550 units ordered and not delivered. Eleven of the fourteen
-without the knowledge base state a company rule or definition wrongly: the threshold for rising demand (20\%
-instead of 15\%), the number of drafts per message (one instead of three), what a sales order status means,
-whether reorder level and reorder point are the same figure, whether unserved demand is back-ordered, which
-purchase order statuses count as incoming stock, whether the data are simulated, and whether a product can
-be at Critical risk while units are on order. The other three false sentences with the
-knowledge base are figures: a suggested quantity of 40 units (the rule gives 1,400) and, twice, a stock
-status explained as ``below the reorder level of 92'' for 125 units on hand.
 
-The five sentences about overdue units were first labelled true. While labelling the sentences MiniCheck
-flagged, after all methods had run, we found the same pattern labelled false elsewhere and checked every
-label against one rule taken from the code (\texttt{inbound\_units}: ordered, not delivered, not overdue):
-nine labels changed from true to false, five of them in the sample, and none in the other direction. The
-correction log is released with the labels; with the original labels the sample has 14 false sentences
-(5.4\%; 1.4\% with and 20.4\% without the knowledge base), TRACE found 4 of them and the judge 10. Policy statements are exactly
-the family that output-checking methods without access to the rules cannot verify.
+\subsection{Natural errors}
+
+Table~\ref{tab:natural} shows the tagging. Of the 261 checkable sentences, 19 (7.3\%; Wilson 95\% interval 4.7--11.1\%) are false. With only 19 such sentences, these results are early evidence. With the knowledge base, 5 of the 207 checkable sentences (2.4\%; 1.0--5.5\%) are false; without it, 14 of the 54 (25.9\%; 16.1--38.9\%). Of the 19 false sentences, 5 describe overdue units as part of the units on order (`720 overdue inbound units out of 1,830 inbound units'). Within the system these are distinct numbers and there are 2,550 units ordered but not delivered for this product. Furthermore, 11 of the 14 false sentences without the knowledge base misstate a company policy or definition. These include the percentage increase in demand (20\% instead of 15\%), the number of message drafts (one instead of three), the meaning of a sales order status, whether reorder level and reorder point are equal, if unfilled demand is back-ordered, which purchase orders constitute stock, whether the data is simulated and whether a product can be in Critical risk if it has units ordered but not yet delivered. The false figures with the knowledge base include a recommendation to order 40 units (although the policy specifies 1,400), and two references to stock levels of 125 units being ``below the reorder level of 92''.
+
+The five sentences about overdue units were first labelled true. After all methods had run, we found the same statement labelled false elsewhere. We then verified each tag against a single rule from the code (incoming\_units: ordered but not delivered and not overdue). Nine labels changed from true to false, five of them in the sample, and none in the other direction. An amendment log is provided along with the tags. With the original labels, the sample contained 14 false sentences (5.4\%; 1.4\% with and 20.4\% without the knowledge base). TRACE identified 4 and the judge 10 of these. Policy statements are precisely the type of sentence which cannot be validated by processing methods that do not have access to policies.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Random sample of 300 sentences from the 590 stored answers. KB: knowledge base. Last column: false
-among checkable (true or false) sentences.}
+\caption{Random sample of 300 sentences from the 590 stored answers. KB: knowledge base. Last column: false among checkable (true or false) sentences.}
 \label{tab:natural}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -623,49 +392,18 @@ Gemma run & 55 & 43 & 0 & 11 & 1 & 0/43 (0\%) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Detection of natural errors.} Table~\ref{tab:naturalmethods} gives each method's recall on the
-19 false sentences of the random sample, and the precision of its flags in the 211 answers. All 686 pooled
-sentences (the sample and every flagged sentence) were labelled. Natural errors turned out to be a
-different problem from the injected ones. TRACE-hybrid found 4 of the 19 (21\%), against 10 (53\%) for the
-Gemini judge. Of TRACE's fifteen misses, five are the overdue-unit sentences: the extractor recorded both
-figures, each of which is true, and the language has no way to say that one amount is part of another.
-Neither the judge nor TRACE flagged any of the five. Eight more are statements its language cannot express: what a sales order
-status means, whether reorder level and reorder point are the same figure, whether unserved demand is
-back-ordered in a projection, whether the data are simulated, which statuses count as incoming stock, and
-whether stock on order prevents Critical risk. The other two state the number of drafts per message wrongly,
-a rule key TRACE can check, but the extractor did not record them. The judge was given the knowledge base's
-passages as evidence and could compare such definitions with them directly. The four errors TRACE found are
-a figure (a suggested quantity of 40 units for 1,400), a rule threshold (20\% for 15\%) and the two stock
-status explanations described above.
+\paragraph{Error identification.} Table~\ref{tab:naturalmethods} gives each method's recall on the 19 false sentences of the random sample, and the precision of its flags in the 211 answers. All 686 sentences (those in and those flagged by the systems) were annotated. It became clear that identifying naturally errant information is distinct to detecting artificially introduced errors. TRACE-hybrid identified 4 of the 19 (21\%) whereas the Gemini judge identified 10 (53\%). TRACE failed to identify 15 errors. Five are sentences about overdue units. Both numbers are accurately extracted and although it is possible to describe one value as a component of another, the language does not allow this. Neither the judge nor TRACE marked these. There are a further eight errors that cannot be expressed using the language. These concern: understanding of an order's status; if a reorder level is the same as a reorder point; whether unmet demand is automatically back-ordered within a projection; whether the data are simulated; which purchase-order statuses count as incoming stock; and whether stock on order prevents Critical risk. Two more errors relate to the incorrect specification of the number of drafts in a message. TRACE is able to verify this, yet the extractor failed to extract these. The judge had access to the knowledge base and so could directly cross-reference these definitional errors. TRACE identified 4 errors: a numerical error (of 40 units for 1,400); a rule boundary (20\% for 15\%) and the two aforementioned stock-in status errors. Fig.~\ref{fig:natural} shows these results as a chart.
 
-Precision was low for both. Of the 78 sentences TRACE-hybrid flagged, 12 are false (15\%), against 28 of
-117 for the judge (24\%). Every wrong TRACE flag is an extraction error, and one kind dominates: 50 of the 66
-are the weekly figures of two 26-week forecast lists, each of which the extractor recorded as the
-\emph{average} weekly forecast. The others are of the kinds seen on the held-out test: a supplier's stated
-reliability recorded as its observed on-time rate, the next delivery date recorded as the stockout date,
-``demand is up 23\%'' extracted as 237, and a statement about one user's permission recorded as one about
-the role. Leaving out the three forecast-list answers, which hurt both methods (the judge also flagged 27
-correct weekly figures in one of them), precision is 12 of 28 for TRACE (43\%) and 28 of 89 for the judge
-(31\%). Flags were spread very differently. TRACE flagged sentences in 25 of the 211 answers, the judge in
-72. On the Gemma run, which TRACE never saw during development, the sample contains no false sentence; both
-methods' flags there (6 for TRACE, 12 for the judge) were all wrong.
+Both systems displayed poor precision. Of the 78 sentences flagged by TRACE-hybrid, 12 are erroneous (15\%). The judge flagged 28 of 117 (24\%). All incorrectly flagged sentences relate to extraction errors. One category is particularly prevalent -- 50 of the 66 are the weekly figures of two 26-week forecast lists, each of which the extractor recorded as the average weekly forecast. Other categories are similar to those in the held-out test. For instance, a supplier's reliability was incorrectly extracted as their actual on-time delivery performance; the due date was incorrectly flagged as a stockout date; `demand has increased by 23\%' was incorrectly extracted as 237; and information about one person's authorisation was incorrectly flagged as information about a role. Excluding the three responses relating to forecasts (which adversely affected both systems, and for which the judge also incorrectly flagged 27 good weekly figures), TRACE displays a precision of 12 out of 28 (43\%) and the judge 28 out of 89 (31\%). There was also highly varied flagging. TRACE marked 25, and the judge 72, of the 211 responses. On the Gemma test, which was unseen by TRACE during its development, there are no erroneous sentences in the sample. Furthermore all flags for this sample (6 from TRACE and 12 from the judge) were incorrectly placed.
 
-The other two baselines found more of the errors, at different costs. The Gemma judge could not judge 8 of
-the 211 answers (its API returned a server error on every attempt). On the other 203, which hold 14 of the
-19 false sentences, it found 11 (79\%), against 9 for the Gemini judge, 10 for MiniCheck and 4 for
-TRACE-hybrid on the same 14; 25 of its 145 labelled flags were false sentences (17\%), in 62 answers.
-MiniCheck found 14 of the 19 (74\%), but it flagged 511 of the 932 sentences in the 211 answers (55\%), in
-146 answers, and 41 of its 503 labelled flags were false sentences (8\%). A checker that flags more than
-half of all sentences finds most errors without separating them from correct text. No method combined
-useful recall with useful precision on natural errors: the two judges found half to three quarters of them
-with four or five wrong flags for each right one, and TRACE's flags were as imprecise and found fewer.
+The other two baselines found more of the errors, at a cost. The Gemma judge was unable to assess 8 of the 211 responses (its API continually produced a server error). Of the remaining 203, which include 14 of the 19 erroneous sentences, Gemma identified 11 (79\%). This compares to 9, 10 and 4 identified by the Gemini judge, MiniCheck and TRACE-hybrid respectively. 25 of its 145 flags were false sentences (17\%), in 62 responses. MiniCheck identified 14 out of 19 errors (74\%), but flagged 511 of the 932 sentences in the 211 responses (55\%) in 146 responses. 41 of its 503 labelled flags were false sentences (8\%). Any system which flags over 50\% of all sentences tends to detect the majority of errors but does not distinguish between errors and good text. None of the systems achieved a satisfactory balance of good recall and precision for naturally errant information. Both judges identified between a half and three quarters of such errors but incorrectly flagged 4 or 5 sentences for every correctly flagged one. TRACE's precision was similarly poor and it identified fewer errors.
+
+\paragraph{Concept checker (development output).} As most errors concerned incorrect definitions for terms within the system, in addition to TRACE (which remained static) a concept checker was therefore implemented post-evaluation. The checker then classifies a definition as either true or false, in relation to one of 8 defined concepts e.g. whether stock due is included within stock on order and if reorder level and point are equal. The system's code is executed against a minimal test case in order to determine the validity. Two of the 8 concepts (meaning of Processing status and the fact that supply data is simulated) are not able to be tested via the system's code, and so are drawn from the knowledge base. Of the original 19 erroneous sentences, 14 (74\%; 95\%CI: 51-88\%) were identified by the concept checker and 17 (89\%; 69-97\%) by the concept checker plus TRACE-hybrid. All 30 sentences flagged by the concept checker were false (30/30; 89--100\%). Further, when applied to the 1846 sentences within the responses database, it identified a further 7 unlabelled sentences, which were all of the same type of error. However, since the checker's definitional templates were devised from analysing these sentences, these represent development not held out results. Therefore, a new blind-labelled dataset is required before any development benefits can be confirmed.
 
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Natural errors: recall on the 19 false sentences of the random sample, and precision of the
-flags in the 211 answers that hold a sampled sentence (Wilson 95\% intervals). $^{*}$Scored on the 203
-answers the Gemma judge could judge, which hold 14 of the 19 false sentences.}
+\caption{Natural errors: recall on the 19 false sentences of the random sample, and precision of the flags in the 211 answers that hold a sampled sentence (Wilson 95\% intervals). $^{*}$Scored on the 203 answers the Gemma judge could judge, which hold 14 of the 19 false sentences. $^{\dagger}$[Added post-evaluation. Development, not held out.]}
 \label{tab:naturalmethods}
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -677,66 +415,28 @@ TRACE-model & 4/19 (21\%; 9--43) & 12/78 (15\%; 9--25) \\
 TRACE-hybrid & 4/19 (21\%; 9--43) & 12/78 (15\%; 9--25) \\
 LLM judge (Gemini) & 10/19 (53\%; 32--73) & 28/117 (24\%; 17--32) \\
 \NATURALBASELINES
+\midrule
+Concept checker$^{\dagger}$ & 14/19 (74\%) & 30/30 (100\%) \\
+\shortstack[l]{TRACE-hybrid +\\ concept checker$^{\dagger}$} & 17/19 (89\%) & 41/107 (38\%; 30--48\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-natural.png}
+\caption{Natural errors: recall on the 19 false sentences and precision of flags. *203 answers (14 false sentences). $^{\dagger}$Added post-evaluation; development, not held out.}
+\label{fig:natural}
+\end{figure}
+
 
 \subsection{End-to-end effect (RQ3)}
-Table~\ref{tab:fpq} gives the share of false-premise answers that rebut the premise. Both models already
-rebut most premises with the verifier off (Gemini 89\%, Gemma 93\%), so the room for an end-to-end effect is
-small, and none of the differences is significant. With Gemini, TRACE passed three questions that the run
-without a verifier failed and failed one that it passed (McNemar $p=0.63$); the patterns passed none that
-the run without a verifier failed and failed two ($p=0.5$). With Gemma, all three settings failed the same
-three questions (FS16--FS18). In those answers the model rejects the premise (``nothing on order is
-overdue'') and names the overdue order, but omits the overdue quantity that the pre-registered scoring
-requires; we report them as scored.
 
-TRACE sent 12 of the 44 Gemini answers back for correction, against 7 for the patterns. Of the four
-questions on which TRACE and the run without a verifier differ, three were corrected (FD2, FP3 and FS18
-passed; FS16 failed). Because each setting asks the model again, these differences mix the effect of
-correction with the model's own variation, and the experiment cannot separate the two. It shows that adding
-TRACE did not lower the share of correct rebuttals. It does not show that TRACE raised it. Two corrected
-answers still carried a flagged statement after correction (FS16 and FS17, both about overdue orders), and
-one flag was a false alarm (``demand is not falling'' recorded as contradicting ``rising''). Gemma sent 8
-answers back with TRACE and 4 with the patterns, and passed the same 41 questions in all three settings.
-
-\paragraph{Harm check.} Can verification make ordinary answers worse? The 86 evaluation questions of
-IntelliERP were asked again with TRACE as the verifier (gemini-3.5-flash-lite) and compared with three
-earlier runs of the unchanged system with the pattern verifier (Table~\ref{tab:harm}). The pass rate did not
-differ significantly (McNemar $p=1$, $0.5$ and $0.5$). TRACE sent 10 answers back for correction; nine of
-those ten questions had passed in all three earlier runs, so most of the corrections were probably answers
-to false alarms (the first drafts were not stored, so this cannot be confirmed). Two corrections made a
-correct answer wrong. In F16 the answer gave a supplier's \emph{stated} reliability (74.67\%) correctly; the
-extractor recorded it as the \emph{observed} on-time rate, and the corrected answer gave 60\%. In U12 a false
-alarm on a 26-week forecast list led the model to replace the computed weekly figures with 12 figures not
-found in the data, which the keyword scoring passed but the figure check caught (14 untraced figures, against
-1 to 3 in the earlier runs). One further failure (C11) ran out of tool rounds and was not caused by TRACE.
-Answers took a median of 15.9\,s against about 3\,s. A false alarm is therefore not harmless: told that it is
-wrong, a model may make a correct answer wrong. Showing the warning instead of correcting automatically, when
-a flag rests on a single extracted assertion, would avoid this.
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{Harm check: the 86 evaluation questions with TRACE (trace-1) and with the pattern verifier (runs
-F1--F3), all on gemini-3.5-flash-lite. McNemar's exact test compares trace-1 with each earlier run.}
-\label{tab:harm}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Run & Passed & Untraced figures & Median s & $p$ \\
-\midrule
-trace-1 (TRACE) & 84/86 & 14 of 320 & 15.9 & -- \\
-F1 (patterns) & 84/86 & 1 of 310 & 3.2 & 1 \\
-F2 (patterns) & 86/86 & 3 of 342 & 3.1 & 0.5 \\
-F3 (patterns) & 86/86 & 2 of 332 & 3.0 & 0.5 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Table~\ref{tab:fpq} illustrates the number of responses which disagree with the question. Both models already rebut most false premises without the verifier, which leaves little room for an effect. None of the differences between settings is statistically significant. For Gemini, TRACE was able to successfully respond to three questions where the unverified version could not and incorrectly responded to one that the unverified version successfully addressed (McNemar p=0.63). Patterns had no successful responses to questions that the unverified version failed and incorrectly responded to two (p=0.5). Gemma failed the identical three questions (FS16, FS17, FS18) on all occasions. It then goes on to disagree with the question (there is nothing outstanding that is overdue) and states which item is overdue. However, it omits the overdue quantity that the pre-registered scoring requires; we report these answers as scored.
 
 \begin{table*}[t]
 \centering\small
-\caption{False-premise questions: answers that state the fact rebutting the premise (Wilson 95\% intervals),
-and answers the verifier sent back for correction. McNemar's exact test compares each setting with the
-verifier off.}
+\caption{False-premise questions: answers that state the fact rebutting the premise (Wilson 95\% intervals), and answers the verifier sent back for correction. McNemar's exact test compares each setting with the verifier off.}
 \label{tab:fpq}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
@@ -750,117 +450,64 @@ gemini-3.5-flash-lite & off & 39/44 (89\%; 76--95) & 17/19 & 11/12 & 11/13 & -- 
 \end{tabular}
 \end{table*}
 
+TRACE returned 12 of Gemini's 44 responses for editing whereas patterns had 7 returned. Of the four questions where TRACE and the unverified versions differ, three were altered (FD2, FP3 and FS18 were successfully responded to and FS16 was unsuccessfully). As each environment prompts the model to respond again, it is not possible to distinguish between the impacts of editing and modelling. Although TRACE did not reduce the proportion of successful disagreement responses, it is not proven that it increased this proportion. Even after editing, two responses still included an incorrectly flagged statement (FS16 and FS17 -- both related to overdue items). There was also one incorrect flag (that demand is not decreasing was flagged as conflicting with increasing demand). Gemma returned 8 and 4 responses for editing in the TRACE and pattern environments respectively. All three environments successfully responded to identical numbers of questions (41).
+
+\paragraph{Verification harm.} Can verification make ordinary answers worse? IntelliERP's 86 assessment questions were re-assessed using TRACE as the verifier (gemini-3.5-flash-lite). These results were then analysed alongside three previous runs of the original system using the pattern verifier (Table~\ref{tab:harm}). Again, there was no significant difference in success rates (McNemar p=1, 0.5 and 0.5). TRACE returned 10 responses for editing. Nine of these questions had been answered correctly in all three earlier runs and so were likely to have been responding to incorrect flags (although this has not been verified as initial drafts were not saved). However, two edited responses incorrectly altered accurate responses. For F16, whilst the response correctly identified the level of supplier reliability (74.67\%), the extractor had labelled this as the actual on-time rate. TRACE edited this to become 60\%. In U12, an incorrectly flagged 26 week forecast list prompted the model to change its calculated weekly values to 12 values which were not present within the data. Although the keyword assessor accepted these values, the numeric assessor identified issues with them (there were 14 unlocated values rather than 1-3 as seen in previous runs). Finally, C11 failed due to exhausting the tool iterations and this was unrelated to TRACE. Responses generally took 15.9 seconds compared to around 3 seconds. Consequently, verification is not without risks. Having been informed of an error, a model can edit an accurate response and so render it inaccurate. To prevent this, if only one extracted statement is flagged then displaying this to a user, as opposed to automatically editing it, would be preferable.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Harm check: the 86 evaluation questions with TRACE (trace-1) and with the pattern verifier (runs F1--F3), all on gemini-3.5-flash-lite. McNemar's exact test compares trace-1 with each earlier run.}
+\label{tab:harm}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Run & Passed & Untraced figures & Median s & $p$ \\
+\midrule
+trace-1 (TRACE) & 84/86 & 14 of 320 & 15.9 & -- \\
+F1 (patterns) & 84/86 & 1 of 310 & 3.2 & 1 \\
+F2 (patterns) & 86/86 & 3 of 342 & 3.1 & 0.5 \\
+F3 (patterns) & 86/86 & 2 of 332 & 3.0 & 0.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
 \subsection{Cost and repeatability (RQ4)}
-\label{sec:rq4}
-Deterministic verification, measured on 120 development texts with nothing cached between answers (as in
-the assistant), took a median of 1.1\,s per answer in rule mode (90th percentile 1.15\,s) and a median of
-0.6\,s to verify the model's assertions (90th percentile 1.8\,s; the slowest, 12\,s, re-ran what-if
-simulations and sales rankings). Extraction is one model call, with a mean of 5,523 input and 483 output
-tokens per text on the development sets (prompt 2). On the 252 held-out texts the final prompt used a
-median of 6,028 input and 316 output tokens (90th percentiles 6,206 and 1,217), took a median of 2.0\,s
-(90th percentile 4.1\,s) and returned 8.9 assertions per text on average; 4 of the 2,241 returned items
-failed schema validation and were dropped. The Gemini judge took a median of 1.4\,s per text (90th
-percentile 4.6\,s). Gemma's latencies are not reported, because its free API was overloaded throughout and
-its times are dominated by retries.
 
-Given an extraction, TRACE's verdicts are reproducible: verifying the same 50 held-out texts in two separate
-processes gave identical verdicts for all 420 assertions. The Gemini judge, run twice at temperature 0 on the
-same 50 texts with the same evidence, made the same flag/no-flag decision for 47 texts but returned the same
-set of contradicted statements for only 34; of the 28 texts flagged in either run, only 12 received
-identical lists. The Gemma judge was far more stable: it made the same decision for 49 of the 50 texts and
-returned the same set for the same 49 (23 of the 24 texts flagged in either run). The extraction itself is
-less stable. Extracting the same 50 texts a second time (same
-prompt, temperature 0) returned identical assertion lists for only 6 texts; after verification, the two
-extractions led to the same flag decision for 47 texts and the same set of contradicted statements for 41,
-and of the 18 texts flagged in either run, 9 received identical lists. End to end, TRACE is therefore about
-as stable as the Gemini judge in its flag decisions and somewhat more stable in what it flags, and less
-stable than the Gemma judge; its determinism holds for the verifier, not for the pipeline. Repeatability is
-a property of the model that reads the text, whether it is asked for a verdict or for assertions.
+Deterministic inference for 120 texts (no caching as occurs in the assistant) yielded a median response time for the rule mode of 1.1s (with 90th percentile 1.15s) and a median validation time for model claims of 0.6s (90th percentile 1.8s; 12s for the slowest text included both what if and sales ranking re-simulations). Text extraction constitutes one model inference. Development data had a mean of 5523 and 483 input and output tokens respectively (prompt 2). The final prompt used for the 252 test data had a median input and output token count of 6028 and 316 respectively (90th percentiles 6206 and 1217). Median (90th percentile) text processing time was 2.0s (4.1s). On average, 8.9 claims were produced for each text. Four of the 2241 extracts could not be validated and so were excluded. The Gemini judge had a median (90th percentile) text processing time of 1.4s (4.6s). Gemma's timings are not given as the free API continually suffered from excessive load and is largely affected by re-trials.
 
-% =====================================================================================================
+Once text has been extracted, TRACE's assessment is deterministic. Processing the same 50 test data texts in two different processes identified exactly the same claims in all 420 cases. The Gemini judge, executed twice at 0 temperature using the same 50 texts and evidence, agreed on whether or not to flag 47 texts. However, it identified precisely the same conflicting claims in just 34 of the 50. Of the 28 texts which were flagged by one or other process, just 12 had the same conflicting claim lists. In comparison, the Gemma judge was much more deterministic. It agreed on whether or not to flag 49 of 50 texts and identified precisely the same conflicting claims in these 49 texts (23 of 24 texts flagged by one or other process). Text extraction is less deterministic. Re-processing the same 50 texts (identical prompt and 0 temperature) resulted in matching lists of claims for only 6 texts. Following validation, agreement was found for 47 texts as to whether or not to flag and for 41 texts as to which claims conflicted. Of the 18 texts flagged by one or other process, 9 had the same conflicting claim lists. Overall then, TRACE is roughly as deterministic as the Gemini judge in terms of flagging, somewhat more so in terms of identifying conflicting claims and less so than the Gemma judge. Determinism therefore holds for the verifier, not for the whole pipeline: it depends on the model that reads the text, whether it is asked for a verdict or for assertions.
+
+
+% ====================================================================================================
 \section{Discussion and threats to validity}
+
 \label{sec:discussion}
 
-\paragraph{The extractor is the weak point, and it is visible.} Because verdicts are deterministic, every
-error of TRACE on the development sets could be traced to a specific assertion: an extracted subject the
-text never named, a term with two meanings, a corrected direction, a hypothetical read as the present.
-This visibility is what the conditional soundness property buys; with an LLM judge, the same errors would
-appear only as unexplained disagreements.
+The extractor is the weak point, and it is visible. Because verdicts are deterministic, every TRACE error can be traced to an assertion: a subject the text never named, a term with two meanings, a corrected direction, or a hypothetical read as present fact. Conditional soundness has this benefit. With an LLM judge, such errors would only show up as inexplicable discrepancies.
 
-\paragraph{Injected and natural errors differ.} On model-written injections TRACE was not significantly behind
-either LLM judge in detection (69\% against 78\% and 75\%), with a quarter of the Gemini judge's false
-alarms and about as many as the Gemma judge. On the
-assistant's own errors it found 4 of 19, against 10 for the Gemini judge and 14 for MiniCheck. The reason is the error mix, not the
-verifier. Fourteen of the nineteen natural errors were made without the knowledge base; eleven of them state a
-company rule or definition wrongly, and eight of those a definition that the language does not cover: what a
-status means, whether two figures are the same, how a projection treats unserved demand. Five more relate two
-correct figures wrongly (overdue units as part of the units on order), which no single assertion captures. The injected errors
-were mostly figures, derived results and rule values, which the language was designed for. A deployment would therefore pair TRACE with grounding: with the knowledge base, the
-natural error rate fell from 26\% to 2.4\% of checkable sentences, and three of the five residual errors
-with it were figures, the kind TRACE checks well.
+Planted and natural errors differ. On planted errors written by models, TRACE detected somewhat fewer than the two LLM judges (69\% against 78\% and 75\%, not significantly), so we do not claim that it detects more. Its advantage is fewer false positives: a quarter of the Gemini judge's and about as many as the Gemma judge's. On the assistant's own errors (a small sample), TRACE identified 4 of 19. This was fewer than both the Gemini judge (10) and MiniCheck (14). Once again it was not the assessor but the nature of errors that influenced accuracy. Fourteen of the 19 natural errors were made without the knowledge base. Of these 11 incorrectly identify company policy or definition. Of these, 8 misstate definitions that the language cannot express (what a status means, whether two figures are the same, how the projection treats unmet demand). In addition, 5 incorrectly associate two correct numbers ( overdue and order units), and there is no single entity to which this can be mapped. Most injected errors concerned numerical values, secondary calculated values and policy values -- all of which were within the language design. Thus, in practice, TRACE and a grounding mechanism would be used together. With grounding, the percentage of assessable sentences containing natural errors reduced sharply from 25.9\% to 2.4\% (an effect of grounding, not of TRACE). Of the 5 remaining natural errors, 3 were numerical and so are well assessed by TRACE.
 
-\paragraph{Coverage.} Statements about what the system can do (``the system does not track customer
-returns''), definitions of terms and statuses, assumptions of the simulation, and reasons and causal
-explanations are outside the language, and so are relations between two figures (one amount being part of
-another). They account for five of the 32 held-out misses and thirteen of the fifteen natural-error misses. Each could be added as a typed policy attribute with an executable source (the
-status lifecycle and the projection's assumptions are already code), but every addition must be built and
-tested by hand, which is the price of deterministic verdicts.
+\paragraph{Scope.} Information regarding system functionality (for example, that it does not monitor customer returns), definitions, simulation assumptions and causes and effects are all outside the language. So are relations between figures, such as one amount being part of another. Altogether, these explain 5 of the 32 held-out misses and 13 of the 15 natural-error misses. All could be included as typed policy properties with an actionable origin (status life cycle and projection assumptions are already coded). However, each new property must still be manually developed and validated. This is the cost of deterministic decision making. Post-evaluation a concept checker (Section VIII-D) was implemented. This utilised the system's code to analyse the 8 aforementioned definitions and detected 14 (and 17 when combined with TRACE) of the 19 natural errors. However, since the checker was developed from the sentences it was only validated on these. Thus, held out testing is key for future development.
 
-\paragraph{False alarms come from one place.} Apart from the reused patterns' own errors (two on the
-development sets, one on the held-out test), every TRACE false alarm we examined, on the development and
-held-out sets and in the natural answers, was an extraction error visible in the assertion: a figure attached
-to the wrong attribute or the wrong scope, or a garbled value. None came from a verification function. The
-largest single cause in the natural answers was a list of 26 weekly forecasts recorded as 26 claims about
-the average forecast. This is the kind of defect a schema-level check can remove (a list of dated values is
-not an average), but adding that check would have meant changing the frozen system, so it is left for future
-work.
+False positives originate from one source. Apart from the two inherited with the reused patterns, no false positive came from TRACE's verification functions. Instead, all the false positives we analysed (from both the development sets and the held-out test and from natural errors) resulted from traceability errors. These took the form of numbers being associated with the incorrect property or scope, or values being misinterpreted. Again, they were not due to validation. For natural errors, the biggest source of false positives was treating a list of 26 weekly predictions as 26 statements about the mean prediction. Such an error could be addressed by a schema level validation process (as a list of time stamped numbers is not a mean). However, introducing such a process would have required modifying the static system and so is for further investigation.
 
-\paragraph{Threats.} The errors in the development and held-out sets are written by models and may differ
-from natural ones; the natural-error study addresses this. The development sets were also used to tune
-TRACE, so only the held-out and natural results measure generalisation. Supply data are simulated (sales
-are real); the language is tied to the schema, not to the data. Paraphrase false alarms are counted per
-statement, and a paraphrase that splits a sentence can change counts for any method. The authors wrote the
-questions. The natural-error sentences were labelled by a single annotator, a language model (Claude Opus 5.5)
-that is not one of the evaluated models or methods. It labelled the random sample before any method had been
-run on it. It labelled the 386 flagged sentences outside the sample afterwards, without being told which
-method had flagged them, and kept the conventions of the sample labels. Nine labels, five of them in the
-sample, were corrected afterwards by one rule taken from the code; the correction was prompted by MiniCheck's
-flags and favours MiniCheck's recall, so both versions are reported. Inter-annotator agreement has
-therefore not been measured, and every label is released with the words
-it marks as wrong and the evidence it rests on, so that each can be checked. Both evaluated models come from
-one provider family's API, one of them open-weight. The free API limited the study in three ways: the
-methods were run on the 211 answers that hold a sampled sentence instead of all 590; the Gemma judge \GEMMASCOPE;
-and the harm check was run once with TRACE, against three earlier runs with the patterns. The false-premise experiment re-asks the model
-in each setting, so it cannot separate the effect of correction from the model's own variation.
+\paragraph{Risks.} Development and held-out errors are written by models and may not mirror natural errors; the natural error investigation seeks to overcome this. Furthermore, as the development sets were used to refine TRACE, only the held-out and natural-error results reflect generalisability. Although supply data is simulated (sales data is actual), the language is schema bound rather than data bound. All experiments use one sample company (Wide World Importers), not a real business, so results may differ on real ERP systems. Multiple paraphrase false positives can occur for each statement. Likewise, a paraphrase may split a statement and so affect the false positive count for any approach. Questions were authored by us and scored by keyword rules. No real users tried the system, so it is not known whether managers decide better with it. Natural error sentences were assessed by one assessor. This assessor was a language model (Claude Opus 5.5) but was not one of the models or approaches investigated. Prior to any approaches being applied, it assessed a random sample. Afterward, it assessed the 386 highlighted sentences not in the sample. It was not informed of which approach had highlighted these sentences and adhered to the same assessment conventions as the sample. Following assessment, 9 sentence labels (of which 5 were in the sample) were revised in line with one rule from the code. This revision was instigated by MiniCheck's highlights and so reflects MiniCheck's better recall. Consequently, inter-assessor reliability has not been assessed. All labels are published alongside the incorrectly labelled words and the basis for the labelling so that these can themselves be reviewed. Both models investigated are drawn from the same API family. One of these is open weight. The free API however did restrict investigation. Firstly, only the 211 responses containing a sampled sentence were subjected to approaches (rather than all 590). Secondly, the Gemma judge was unable to assess 8 of these responses. Each attempt to do so using its API resulted in a server error. Finally, whilst TRACE was used once to assess damage, patterns were used for this purpose in 3 previous runs. As the false premise investigation requires re-questioning of the model in each environment, it is not possible to disentangle the impact of correction from that of model variability.
 
-% =====================================================================================================
+
+% ====================================================================================================
 \section{Conclusion}
 
-TRACE checks what an enterprise assistant says against the system of record, at run time, before the user
-sees it, and keeps the decision of truth out of the language model. On development data it detected
-clearly more model-written errors than a pattern-based verifier, at a cost in false alarms that the error
-decomposition makes explainable. On a held-out test written after the system was frozen, by a writer it
-had never seen, it kept the same detection rate (69\%) with fewer false alarms (4\%), detected 55 errors the
-pattern-based verifier missed and none that it found, and was not significantly behind two LLM judges given
-the same evidence, raising a quarter of the false alarms of one and about as many as the other. Given an extraction, its verdicts were identical when
-repeated, and every miss and false alarm could be traced to a specific extraction or coverage gap; no error
-came from a verification function. On the assistant's own errors, however, it found only 4 of 19, because
-most natural errors misstate definitions, or relations between figures, that its language does not cover, and on false-premise questions
-it did not measurably change how often answers rebut the premise. Its false alarms also have a cost: on
-ordinary questions, two of them led the model to correct a true answer into a false one. The results locate the remaining work
-precisely: a more faithful extractor, and a language that also covers the definitions and assumptions of
-the system. Both can be measured with the protocol and data released here.
+TRACE verifies the output of an enterprise assistant at run time, before it is shown to the user. During development, TRACE identified more model-generated errors than a rule-based checker, but in doing so produced an explainable number of false positives. On planted (model-written) errors in a test set developed post-freeze by an unseen writer, it maintained the same error identification rate (69\%) and reduced the false positive rate to 4\%. It identified 55 errors that the pattern-based checker missed and none that the checker found alone. The two LLM judges provided with the same information detected somewhat more (78\% and 75\%, not significantly more), so TRACE's main advantage is fewer false positives: a quarter of the Gemini judge's and about as many as the Gemma judge's. Given an extraction, its verdicts were identical when repeated. Each error or false positive could then be related to a particular extract or lack of coverage. Crucially, no errors originated from the verification process. Nevertheless, TRACE identified just 4 of 19 of the assistant's own errors (early evidence from a small sample). Post-evaluation a concept checker was implemented to test definitions against the system's code. Within the sentences that it was developed from, it successfully identified 14 (and 17 with TRACE) of the 19 errors without incorrectly highlighting anything. Typically, natural errors relate to incorrect definitions and/or numeric relationships which are outside the scope of TRACE's language. Furthermore, TRACE made no measurable difference to the frequency with which responses to false premise queries challenged the premise. However, TRACE's false positives did incur some costs. For standard queries, 2 resulted in the model amending a correct response to make it incorrect. Further refinement is required in both the extractors used, and in the language so that it encompasses the system's definitions and assumptions. Both can be assessed with the methodology and the data released with this paper. Future development includes blind labelling a new set of responses and further validating the concept checker by increasing the number of concepts analysed (largest area for development), testing on real ERP systems and with real users to see whether managers decide better with it, and using questions written by others.
+
 
 \section*{Acknowledgment}
-This work was carried out by the first author as a research internship under the mobility programme between G H Raisoni
-College of Engineering, Nagpur, and INTI International University, Malaysia. The authors thank the Faculty of Data Science and Information Technology, INTI International University, for
-hosting the work. AI tools were used to assist with programming and with editing the text, and a language model labelled
-the natural-error sample as described in Section~\ref{sec:discussion}; the authors reviewed all content and take
-responsibility for it.
+
+This research was conducted as part of an intern exchange programme between G H Raisoni College of Engineering, Nagpur and INTI International University, Malaysia. We thank the Faculty of Data Science and Information Technology, INTI International University for providing a research platform. Artificial intelligence was used to support both coding and text editing. The natural error dataset has been annotated using a language model as detailed in section IX. All material has been checked and we accept accountability for it.
+
 
 \section*{Data availability}
-The code of IntelliERP and TRACE, the evaluation scripts, the frozen hashes, the test items, every model
-output and all labels are available from the first author on request.
+
+The code of IntelliERP and TRACE, the evaluation scripts, the frozen hashes, the test items, every model output and all labels are publicly available at \url{https://github.com/MYSiddique2005/IntelliERP}. The version of TRACE evaluated on the held-out test is tagged trace-v1-frozen.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
