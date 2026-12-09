@@ -390,7 +390,7 @@ before Phase 3 (which enlarged the sales history).
 `Data/` holds a larger dataset built from Microsoft's Wide World Importers sample ERP database (MIT
 licence): 227 products, 7 goods suppliers, 663 customers and 231,412 sales order lines from 2013 to
 2016. Products, suppliers, customers, prices, costs and all sales are source records. **Purchase orders,
-deliveries and stock levels are simulated** from the real sales with a reorder-point policy and
+deliveries and stock levels are simulated** from the dataset's sales with a reorder-point policy and
 assumed supplier reliability, because the source's own supply-side records were not usable; report
 supply-side results as simulated. `Data/README.md` describes the pipeline, the model and the limits.
 
@@ -767,11 +767,11 @@ Two small optimisations on the same data, each against the simple method a plann
 Details, assumptions and how to rerun them are in [`Optimisation/README.md`](Optimisation/README.md).
 
 - **Reorder quantities (PuLP).** How much of each of the 227 products to order at a time, given a budget
-  limit and limited warehouse space, from 12 months of real demand and the real unit costs and pack sizes.
+  limit and limited warehouse space, from 12 months of the dataset's demand and its unit costs and pack sizes.
   Compared with the standard EOQ formula scaled down to fit both limits.
 - **Delivery routes (OR-Tools).** Each day's deliveries with a 2,500 kg truck capacity, with fewest trucks
   first and fewest kilometres second, compared with "nearest customer next". The orders, customers and
-  loads are real; **the customer locations are made up**, because the data has city names but no coordinates.
+  loads come from the dataset; **the customer locations are made up**, because the data has city names but no coordinates.
 
 | Part | Baseline | Optimised | Difference |
 |---|---|---|---|

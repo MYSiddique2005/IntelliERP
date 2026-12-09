@@ -49,7 +49,7 @@ def annual_demand(lines: pd.DataFrame | None = None) -> pd.Series:
 
 
 def daily_deliveries(day: str | pd.Timestamp, lines: pd.DataFrame | None = None) -> pd.DataFrame:
-    """The load in kg each customer receives on one delivery day (from the real order lines due that day)."""
+    """The load in kg each customer receives on one delivery day (from the dataset's order lines due that day)."""
     lines = sales_lines() if lines is None else lines
     weight = products().set_index("id")["kg_per_unit"]
     due = lines[lines["expected_delivery_date"] == pd.Timestamp(day)].copy()

@@ -38,7 +38,7 @@ ones closer to their EOQ, which the uniform scaling cannot do.
 ### Delivery routes
 
 Truck capacity 2,500 kg. Every delivery weekday of May 2016 (22 days, 1,769 customer stops), with each
-day's real customers and loads (kg from the real order lines). The customer positions are made up; see
+day's customers and loads (kg from the dataset's order lines). The customer positions are made up; see
 below.
 
 | Case | Method | Trucks | Distance (km) |
@@ -71,8 +71,8 @@ These are not in the data and are stated here so the results can be read correct
 - **Customer locations are made up.** The source records only each customer's city name, spread across
   the United States, with no coordinates. Each customer is given a fixed position, drawn once at random
   (seed 42) from a disc of 50 km around a depot at the centre, and keeps it on every day. Distances are
-  straight-line kilometres on that plane, not road distances. The orders, customers and loads are real;
-  the geography is not.
+  straight-line kilometres on that plane, not road distances. The orders, customers and loads come from the dataset;
+  the geography is made up.
 - **Ordering cost** S = US$40 per order (administration, receiving, inspection) and **holding rate**
   h = 25% of unit cost per year. Neither is in the data.
 - **Budget and space limits** are set relative to plain EOQ: budget 50% of the capital EOQ would tie up,
