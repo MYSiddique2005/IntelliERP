@@ -12,9 +12,9 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1?logo=postgresql&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini_%26_Gemma-free_API-8E75B2?logo=googlegemini&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-295_passed-2E7D32)
-![Phases](https://img.shields.io/badge/phases-9_of_9_done-2E7D32)
+![Phases](https://img.shields.io/badge/phases-10_of_10_done-2E7D32)
 
-[**Results**](#-results-at-a-glance) · [**How it works**](#-how-it-works) · [**Screenshots**](#-screenshots) · [**Run it**](#running-it) · [**TRACE**](#typed-run-time-verification-trace-phase-9) · [**Papers**](#research-documents)
+[**Results**](#-results-at-a-glance) · [**How it works**](#-how-it-works) · [**Screenshots**](#-screenshots) · [**Run it**](#running-it) · [**TRACE**](#typed-run-time-verification-trace-phase-9) · [**Optimisation**](#optimisation-reorder-quantities-and-delivery-routes-phase-10) · [**Papers**](#research-documents)
 
 <img src="Research/report/assets/ui-ai-assistant.png" alt="The IntelliERP AI assistant: an answer with the data used, the company rules consulted and its check results" width="88%">
 
@@ -129,7 +129,7 @@ An evaluation of the assistant on 86 questions, before and after fixes and repea
 false-premise sets are described under [TRACE](#typed-run-time-verification-trace-phase-9) (Phase 9). The
 papers and the project report are in `Research/` (see [Research documents](#research-documents)).
 
-## Scope (Phases 1–9)
+## Scope (Phases 1–10)
 
 Implemented:
 
@@ -167,6 +167,10 @@ Implemented:
 - Typed run-time verification (TRACE): an LLM extracts each factual statement of an answer as a typed
   assertion (64 attributes, 24 rule keys, 21 actions), and deterministic code decides whether it is true
   against the database, the analytics and the rule and permission registry (`LLM_VERIFIER=trace`)
+
+- Optimisation (`Optimisation/`): reorder quantities within a budget and a warehouse-space limit (PuLP),
+  compared with EOQ; one day's delivery routes with truck capacity (OR-Tools), compared with
+  "nearest customer next"
 
 Not planned: Text-to-SQL (the model never writes SQL), a vector database, machine-learning models,
 production deployment.
@@ -218,7 +222,8 @@ IntelliERP/
 │       ├── context/           AuthContext, ToastContext
 │       ├── hooks/  types/  utils/
 ├── Data/                      Wide World Importers dataset: raw, cleaned, simulated, processed (see Data/README.md)
-└── LLM/                       evaluation of the assistant: questions, runner, scoring, results (see LLM/README.md)
+├── LLM/                       evaluation of the assistant: questions, runner, scoring, results (see LLM/README.md)
+└── Optimisation/              reorder quantities (PuLP) and delivery routes (OR-Tools) on the dataset (see Optimisation/README.md)
 ```
 
 Request flow: `React page → service (Axios) → FastAPI route → service → repository interface → PostgreSQL`.
@@ -756,6 +761,31 @@ All model calls are cached and resumable, because the free API tier limits and i
 
 </details>
 
+## Optimisation: reorder quantities and delivery routes (Phase 10)
+
+Two small optimisations on the same data, each against the simple method a planner would otherwise use.
+Details, assumptions and how to rerun them are in [`Optimisation/README.md`](Optimisation/README.md).
+
+- **Reorder quantities (PuLP).** How much of each of the 227 products to order at a time, given a budget
+  limit and limited warehouse space, from 12 months of real demand and the real unit costs and pack sizes.
+  Compared with the standard EOQ formula scaled down to fit both limits.
+- **Delivery routes (OR-Tools).** Each day's deliveries with a 2,500 kg truck capacity, with fewest trucks
+  first and fewest kilometres second, compared with "nearest customer next". The orders, customers and
+  loads are real; **the customer locations are made up**, because the data has city names but no coordinates.
+
+| Part | Baseline | Optimised | Difference |
+|---|---|---|---|
+| Reorder: ordering + holding cost per year, within both limits | $416,350 (EOQ scaled to fit) | **$367,942** | **11.6% lower** |
+| Routes: 31 May 2016, 71 customers | 5 trucks, 1,092.6 km | **5 trucks, 722.2 km** | 33.9% fewer km |
+| Routes: all 22 delivery days of May 2016 | 160 truck-days, 31,065 km | **160 truck-days, 20,342 km** | **34.5% fewer km** |
+
+Plain EOQ would cost $286,550 a year but needs twice the budget and 2.5 times the space. On trucks the
+baseline was already at or next to the capacity minimum (lower bound 159), so the routing saving is distance.
+
+| Reorder cost as the space limit tightens | Routes on 31 May 2016 |
+|---|---|
+| ![Reorder cost against the space limit](Optimisation/plots/reorder_cost_vs_space.png) | ![Routes: nearest customer next against OR-Tools](Optimisation/plots/routes_2016-05-31.png) |
+
 ## Research documents
 
 All papers, the report and the poster are in [`Research/`](Research/), which has its own
@@ -832,3 +862,4 @@ products), `inventory`, `sales_orders`, `purchase_orders`, `approvals`, `audit_l
 | 7 ✅ | Controlled ERP actions, human approval, LLM-generated purchase-order drafts |
 | 8 ✅ | Evaluation: research experiments, reliability testing, hallucination analysis, cross-module reasoning evaluation |
 | 9 ✅ | TRACE: typed run-time verification of the assistant's statements; held-out, natural-error, false-premise and harm experiments |
+| 10 ✅ | Optimisation: reorder quantities under budget and space limits (PuLP, against EOQ); delivery routes with truck capacity (OR-Tools, against nearest customer next) |

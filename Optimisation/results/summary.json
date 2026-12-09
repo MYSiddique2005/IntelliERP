@@ -1,0 +1,264 @@
+{
+  "reorder": {
+    "products": 227,
+    "annual_units": 2977914,
+    "budget": 573099.8675952145,
+    "space": 66686.02102177765,
+    "scale_factor": 0.40626054791778293,
+    "solver": {
+      "status": "Optimal",
+      "variables": 53956,
+      "objective": 367941.7519496679,
+      "best_bound": 367941.5802380303,
+      "seconds": 6.09
+    },
+    "plain_cost": 286549.9337976073,
+    "rows": {
+      "EOQ, no limits": {
+        "ordering": 143274.96689880366,
+        "holding": 143274.96689880363,
+        "total": 286549.9337976073,
+        "budget_used": 1146199.735190429,
+        "space_used": 166715.05255444412
+      },
+      "EOQ scaled to fit": {
+        "ordering": 359174.2792355815,
+        "holding": 57175.56875,
+        "total": 416349.8479855815,
+        "budget_used": 457404.55,
+        "space_used": 66675.05
+      },
+      "Optimised (PuLP)": {
+        "ordering": 296304.32069966785,
+        "holding": 71637.43125,
+        "total": 367941.7519496678,
+        "budget_used": 573099.45,
+        "space_used": 66686.0
+      }
+    }
+  },
+  "routing": {
+    "days": [
+      {
+        "day": "2016-05-02",
+        "customers": 115,
+        "load_kg": 29804.2,
+        "min_trucks": 12,
+        "nn_trucks": 13,
+        "nn_km": 2318.6,
+        "opt_trucks": 13,
+        "opt_km": 1301.7
+      },
+      {
+        "day": "2016-05-03",
+        "customers": 40,
+        "load_kg": 9372.7,
+        "min_trucks": 4,
+        "nn_trucks": 4,
+        "nn_km": 809.5,
+        "opt_trucks": 4,
+        "opt_km": 559.2
+      },
+      {
+        "day": "2016-05-04",
+        "customers": 70,
+        "load_kg": 15096.7,
+        "min_trucks": 7,
+        "nn_trucks": 7,
+        "nn_km": 1294.8,
+        "opt_trucks": 7,
+        "opt_km": 833.0
+      },
+      {
+        "day": "2016-05-05",
+        "customers": 101,
+        "load_kg": 22881.5,
+        "min_trucks": 10,
+        "nn_trucks": 10,
+        "nn_km": 1832.7,
+        "opt_trucks": 10,
+        "opt_km": 1170.8
+      },
+      {
+        "day": "2016-05-06",
+        "customers": 93,
+        "load_kg": 15959.0,
+        "min_trucks": 7,
+        "nn_trucks": 7,
+        "nn_km": 1412.0,
+        "opt_trucks": 7,
+        "opt_km": 941.7
+      },
+      {
+        "day": "2016-05-09",
+        "customers": 124,
+        "load_kg": 29458.2,
+        "min_trucks": 12,
+        "nn_trucks": 12,
+        "nn_km": 1981.6,
+        "opt_trucks": 12,
+        "opt_km": 1463.6
+      },
+      {
+        "day": "2016-05-10",
+        "customers": 69,
+        "load_kg": 13719.6,
+        "min_trucks": 6,
+        "nn_trucks": 6,
+        "nn_km": 1273.4,
+        "opt_trucks": 6,
+        "opt_km": 848.3
+      },
+      {
+        "day": "2016-05-11",
+        "customers": 38,
+        "load_kg": 7579.6,
+        "min_trucks": 4,
+        "nn_trucks": 4,
+        "nn_km": 743.3,
+        "opt_trucks": 4,
+        "opt_km": 583.6
+      },
+      {
+        "day": "2016-05-12",
+        "customers": 86,
+        "load_kg": 18519.2,
+        "min_trucks": 8,
+        "nn_trucks": 8,
+        "nn_km": 1412.9,
+        "opt_trucks": 8,
+        "opt_km": 906.9
+      },
+      {
+        "day": "2016-05-13",
+        "customers": 69,
+        "load_kg": 17666.5,
+        "min_trucks": 8,
+        "nn_trucks": 8,
+        "nn_km": 1573.9,
+        "opt_trucks": 8,
+        "opt_km": 899.5
+      },
+      {
+        "day": "2016-05-16",
+        "customers": 136,
+        "load_kg": 26976.4,
+        "min_trucks": 11,
+        "nn_trucks": 11,
+        "nn_km": 2123.6,
+        "opt_trucks": 11,
+        "opt_km": 1375.8
+      },
+      {
+        "day": "2016-05-17",
+        "customers": 62,
+        "load_kg": 12191.5,
+        "min_trucks": 5,
+        "nn_trucks": 5,
+        "nn_km": 1083.4,
+        "opt_trucks": 5,
+        "opt_km": 761.3
+      },
+      {
+        "day": "2016-05-18",
+        "customers": 39,
+        "load_kg": 9465.7,
+        "min_trucks": 4,
+        "nn_trucks": 4,
+        "nn_km": 853.5,
+        "opt_trucks": 4,
+        "opt_km": 547.7
+      },
+      {
+        "day": "2016-05-19",
+        "customers": 71,
+        "load_kg": 15060.8,
+        "min_trucks": 7,
+        "nn_trucks": 7,
+        "nn_km": 1328.4,
+        "opt_trucks": 7,
+        "opt_km": 831.8
+      },
+      {
+        "day": "2016-05-20",
+        "customers": 102,
+        "load_kg": 19763.6,
+        "min_trucks": 8,
+        "nn_trucks": 8,
+        "nn_km": 1680.2,
+        "opt_trucks": 8,
+        "opt_km": 1196.7
+      },
+      {
+        "day": "2016-05-23",
+        "customers": 98,
+        "load_kg": 19732.8,
+        "min_trucks": 8,
+        "nn_trucks": 8,
+        "nn_km": 1685.2,
+        "opt_trucks": 8,
+        "opt_km": 1112.4
+      },
+      {
+        "day": "2016-05-24",
+        "customers": 50,
+        "load_kg": 12546.7,
+        "min_trucks": 6,
+        "nn_trucks": 6,
+        "nn_km": 1019.4,
+        "opt_trucks": 6,
+        "opt_km": 678.5
+      },
+      {
+        "day": "2016-05-25",
+        "customers": 72,
+        "load_kg": 11532.4,
+        "min_trucks": 5,
+        "nn_trucks": 5,
+        "nn_km": 1183.2,
+        "opt_trucks": 5,
+        "opt_km": 746.1
+      },
+      {
+        "day": "2016-05-26",
+        "customers": 60,
+        "load_kg": 13185.4,
+        "min_trucks": 6,
+        "nn_trucks": 6,
+        "nn_km": 1210.8,
+        "opt_trucks": 6,
+        "opt_km": 798.2
+      },
+      {
+        "day": "2016-05-27",
+        "customers": 91,
+        "load_kg": 16177.0,
+        "min_trucks": 7,
+        "nn_trucks": 7,
+        "nn_km": 1541.5,
+        "opt_trucks": 7,
+        "opt_km": 955.2
+      },
+      {
+        "day": "2016-05-30",
+        "customers": 112,
+        "load_kg": 21334.0,
+        "min_trucks": 9,
+        "nn_trucks": 9,
+        "nn_km": 1610.9,
+        "opt_trucks": 9,
+        "opt_km": 1107.8
+      },
+      {
+        "day": "2016-05-31",
+        "customers": 71,
+        "load_kg": 10330.0,
+        "min_trucks": 5,
+        "nn_trucks": 5,
+        "nn_km": 1092.6,
+        "opt_trucks": 5,
+        "opt_km": 722.2
+      }
+    ]
+  }
+}
