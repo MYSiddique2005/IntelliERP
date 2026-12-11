@@ -45,7 +45,7 @@
 | ✅ Paired questions | **8–9 → 32 of 32** correct | without → with grounding (p < 0.0001), on every repeated run |
 | 🔍 TRACE, planted errors | **69%** detected, **4%** false alarms | held-out test of 102 model-written (planted) errors and 103 correct paraphrases, written after TRACE was frozen; the judges detected slightly more, TRACE raised fewer false alarms |
 | ⚖️ Against LLM judges | not significantly different in detection | Gemini judge 78% with **17%** false alarms (p = 0.036); Gemma judge 75% with 7% |
-| 🧾 Explainability | **0** failures from a verification function | every miss and false alarm was traced to extraction or to the language's coverage |
+| 🧾 Explainability | **0** failures from a defect in a verification function | every miss and false alarm was traced to its cause, mostly extraction or the language's coverage |
 | ⚠️ Honest limit | **4 of 19** natural errors found | most of the assistant's own errors were wrong definitions, outside TRACE's language |
 
 <details>

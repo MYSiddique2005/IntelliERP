@@ -59,7 +59,8 @@ function harvard(key) {
     return `${last}, ${first.split(/[\s-]+/).filter(Boolean).map(p => p[0] + '.').join('')}`;
   });
   const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.slice(-1) : names[0];
-  const venue = clean(e.journal || e.booktitle || e.howpublished || e.publisher || '');
+  // an eprint is printed as "arXiv preprint" below, so a howpublished that only repeats it is skipped
+  const venue = clean(e.journal || e.booktitle || (e.eprint && /^arXiv:/.test(e.howpublished || '') ? '' : e.howpublished) || e.publisher || '');
   const parts = [`${who} (${e.year}) ${clean(e.title)}.`];
   const ital = [];
   if (venue) ital.push(venue);

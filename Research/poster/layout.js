@@ -225,7 +225,7 @@ module.exports = ({ logo, qr, META, NAME, crop, heldoutChart, NAVY, ORANGE, INK,
       correctly, without → with grounding (p &lt; 0.0001)</p></div>
       <div class="hero"><div class="big">69% <small>/</small> 4%</div><p>unseen errors detected by TRACE / false alarms on
       correct text</p></div>
-      <div class="hero"><div class="big">0</div><p>errors caused by a verification function: <b>every failure is explainable</b></p></div>
+      <div class="hero"><div class="big">0</div><p>errors caused by a defect in a verification function: <b>every failure is explainable</b></p></div>
     </div></section>
 
     <section><h2>TRACE vs Other Checkers <small>held-out test</small></h2><div class="body">
